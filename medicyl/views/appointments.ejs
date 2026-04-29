@@ -23,7 +23,8 @@
 </head>
 <body>
 <div class="app-layout">
-  <% include partials/header %>
+  <% var _role = typeof role !== 'undefined' ? role : 'patient'; %>
+  <% if (_role === 'doctor') { %><% include partials/header_doctor %><% } else if (_role === 'insurance') { %><% include partials/header_insurance %><% } else { %><% include partials/header %><% } %>
   <div class="main-content">
     <div class="topbar">
       <div class="topbar-left"><h1>📅 Appointments</h1><div class="breadcrumb-text">Home / Appointments</div></div>

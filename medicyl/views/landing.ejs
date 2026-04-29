@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medicyl — Blockchain Health Records</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:#060d1a;color:#e2e8f0;overflow-x:hidden}
+
+/* ── Canvas background ── */
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:0.4}
+
+/* ── Nav ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 60px;display:flex;align-items:center;justify-content:space-between;background:rgba(6,13,26,0.7);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.05)}
+.nav-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-0.5px}
+.nav-brand span{background:linear-gradient(135deg,#4f8ef7,#14b8a6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:28px;font-size:13px;color:#64748b}
+.nav-cta{padding:9px 22px;background:linear-gradient(135deg,#4f8ef7,#6366f1);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(79,142,247,0.35)}
+
+/* ── Hero ── */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:0 40px;text-align:center}
+.hero-content{max-width:820px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.25);border-radius:20px;font-size:12px;font-weight:600;color:#4f8ef7;margin-bottom:28px;animation:fadeDown 0.7s ease}
+.hero h1{font-size:clamp(40px,6vw,72px);font-weight:900;line-height:1.08;letter-spacing:-2px;margin-bottom:22px;animation:fadeUp 0.7s ease 0.1s both}
+.grad-text{background:linear-gradient(135deg,#4f8ef7 0%,#14b8a6 50%,#8b5cf6 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:18px;color:#94a3b8;line-height:1.7;max-width:600px;margin:0 auto 36px;animation:fadeUp 0.7s ease 0.2s both}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fadeUp 0.7s ease 0.3s both}
+.btn-primary{padding:16px 36px;background:linear-gradient(135deg,#4f8ef7,#6366f1);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.25s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(79,142,247,0.4)}
+.btn-ghost{padding:16px 36px;border:1px solid rgba(255,255,255,0.15);border-radius:12px;background:transparent;color:#e2e8f0;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;text-decoration:none}
+.btn-ghost:hover{border-color:rgba(79,142,247,0.5);background:rgba(79,142,247,0.06)}
+
+/* ── Illustrated scene ── */
+.scene{position:relative;z-index:1;display:flex;justify-content:center;gap:24px;margin:60px auto 0;max-width:900px;padding:0 20px;animation:fadeUp 0.8s ease 0.4s both}
+.scene-card{background:rgba(15,23,42,0.7);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:28px;flex:1;min-width:240px;position:relative;overflow:hidden;backdrop-filter:blur(12px)}
+.scene-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(79,142,247,0.05),transparent);pointer-events:none}
+.scene-icon{font-size:48px;margin-bottom:14px;display:block;filter:drop-shadow(0 0 12px rgba(79,142,247,0.4))}
+.scene-title{font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:6px}
+.scene-desc{font-size:12px;color:#64748b;line-height:1.7}
+.pulse-ring{position:absolute;top:16px;right:16px;width:10px;height:10px;border-radius:50%}
+.pulse-ring::after{content:'';position:absolute;inset:-4px;border-radius:50%;animation:pulse-anim 2s infinite}
+.ring-green{background:#10b981} .ring-green::after{border:2px solid #10b981}
+.ring-blue{background:#4f8ef7} .ring-blue::after{border:2px solid #4f8ef7}
+.ring-purple{background:#8b5cf6} .ring-purple::after{border:2px solid #8b5cf6}
+@keyframes pulse-anim{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.8);opacity:0}}
+
+/* ── Stats ── */
+.stats{position:relative;z-index:1;display:flex;justify-content:center;gap:60px;padding:48px 40px;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-num{font-size:42px;font-weight:900;background:linear-gradient(135deg,#4f8ef7,#14b8a6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-lbl{font-size:13px;color:#64748b;margin-top:4px;font-weight:500}
+
+/* ── Features ── */
+.features{position:relative;z-index:1;padding:80px 40px;max-width:1100px;margin:0 auto}
+.section-badge{display:inline-flex;padding:4px 14px;background:rgba(20,184,166,0.1);border:1px solid rgba(20,184,166,0.2);border-radius:20px;font-size:11px;font-weight:700;color:#14b8a6;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px}
+.section-title{font-size:36px;font-weight:800;letter-spacing:-1px;margin-bottom:48px}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.feat-card{background:rgba(15,23,42,0.6);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:28px;transition:all 0.3s;cursor:default;position:relative;overflow:hidden}
+.feat-card:hover{border-color:rgba(79,142,247,0.3);transform:translateY(-4px);background:rgba(15,23,42,0.8)}
+.feat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);opacity:0;transition:opacity 0.3s}
+.feat-card:hover::after{opacity:1}
+.feat-icon{width:48px;height:48px;border-radius:12px;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+.feat-title{font-size:15px;font-weight:700;margin-bottom:8px}
+.feat-desc{font-size:13px;color:#64748b;line-height:1.7}
+
+/* ── Roles ── */
+.roles{position:relative;z-index:1;padding:60px 40px;max-width:1100px;margin:0 auto;text-align:center}
+.roles-grid{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.role-card{flex:1;min-width:220px;max-width:280px;background:rgba(15,23,42,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:32px 24px;transition:all 0.3s;cursor:pointer;text-decoration:none}
+.role-card:hover{transform:translateY(-6px)}
+.role-card.patient:hover{border-color:rgba(79,142,247,0.4);background:rgba(79,142,247,0.06)}
+.role-card.doctor:hover{border-color:rgba(20,184,166,0.4);background:rgba(20,184,166,0.06)}
+.role-card.insurance:hover{border-color:rgba(245,158,11,0.4);background:rgba(245,158,11,0.06)}
+.role-emoji{font-size:48px;margin-bottom:16px;display:block}
+.role-title{font-size:17px;font-weight:700;margin-bottom:8px;color:#e2e8f0}
+.role-desc{font-size:12px;color:#64748b;line-height:1.7}
+.role-btn{display:inline-block;margin-top:16px;padding:8px 20px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,0.1);color:#94a3b8;transition:all 0.2s}
+.role-card:hover .role-btn{color:#fff}
+
+/* ── CTA Section ── */
+.cta-section{position:relative;z-index:1;text-align:center;padding:80px 40px}
+.cta-box{max-width:600px;margin:0 auto;background:linear-gradient(135deg,rgba(79,142,247,0.1),rgba(99,102,241,0.1));border:1px solid rgba(79,142,247,0.2);border-radius:24px;padding:56px 48px;backdrop-filter:blur(12px)}
+.cta-box h2{font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:14px}
+.cta-box p{font-size:15px;color:#94a3b8;margin-bottom:32px}
+
+/* ── Footer ── */
+footer{position:relative;z-index:1;text-align:center;padding:32px;border-top:1px solid rgba(255,255,255,0.05);font-size:12px;color:#475569}
+
+/* ── ETH ticker ── */
+.eth-ticker{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);border-radius:20px;font-size:11px;font-weight:600;color:#818cf8;margin-left:12px;animation:fadeDown 0.7s ease}
+.eth-dot{width:6px;height:6px;border-radius:50%;background:#10b981;animation:pulse-anim 2s infinite}
+
+/* ── Animations ── */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.float{animation:float 4s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <div class="nav-brand">⚕️ <span>Medicyl</span></div>
+  <div class="nav-links">
+    <a href="#features" style="color:#64748b;text-decoration:none;">Features</a>
+    <a href="#roles" style="color:#64748b;text-decoration:none;">Roles</a>
+    <a href="#cta" style="color:#64748b;text-decoration:none;">Get Started</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="eth-ticker"><div class="eth-dot"></div>ETH Network Active</div>
+    <a href="/login" class="nav-cta">Login →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">⛓️ Ethereum Blockchain · IPFS Storage · AI Diagnostics</div>
+    <h1>The Future of <br><span class="grad-text">Healthcare Records</span><br>Is Decentralized</h1>
+    <p>Medicyl uses Ethereum smart contracts and IPFS to give patients full sovereignty over their medical records — with instant sharing to doctors and insurers.</p>
+    <div class="hero-btns">
+      <a href="/login" class="btn-primary">🚀 Get Started Free</a>
+      <a href="#features" class="btn-ghost">See Features ↓</a>
+    </div>
+    <div class="eth-ticker" style="margin-top:28px;">
+      <div class="eth-dot"></div>
+      ⬡ Block #14,082 · Gas: 21 Gwei · Network: Local Testnet
+    </div>
+  </div>
+</section>
+
+<!-- Illustrated Scene Cards -->
+<div class="scene">
+  <div class="scene-card float" style="--delay:0s;animation-delay:0s">
+    <div class="pulse-ring ring-green"></div>
+    <span class="scene-icon">👩‍⚕️</span>
+    <div class="scene-title">Dr. Anjali Patel</div>
+    <div class="scene-desc">Accessing encrypted records via blockchain consent — zero intermediaries.</div>
+    <div style="margin-top:12px;padding:8px;background:rgba(16,185,129,0.08);border-radius:8px;font-size:10px;font-family:monospace;color:#10b981;">
+      ✅ tx: 0x78225f...8f508<br>Access: GRANTED · 24h expiry
+    </div>
+  </div>
+
+  <div class="scene-card float" style="animation-delay:1s;border-color:rgba(79,142,247,0.2)">
+    <div class="pulse-ring ring-blue"></div>
+    <span class="scene-icon">🤖</span>
+    <div class="scene-title">AI Diagnostics Engine</div>
+    <div class="scene-desc">Neural analysis of uploaded scans and reports with instant summaries.</div>
+    <div style="margin-top:12px;padding:8px;background:rgba(79,142,247,0.08);border-radius:8px;font-size:10px;color:#4f8ef7;">
+      ⚡ Risk Score: LOW · Hemoglobin: Normal<br>🔍 Confidence: 94.2%
+    </div>
+  </div>
+
+  <div class="scene-card float" style="animation-delay:2s;border-color:rgba(139,92,246,0.2)">
+    <div class="pulse-ring ring-purple"></div>
+    <span class="scene-icon">⬡</span>
+    <div class="scene-title">Ethereum Smart Contract</div>
+    <div class="scene-desc">Access control enforced on-chain. No central authority can override patient consent.</div>
+    <div style="margin-top:12px;padding:8px;background:rgba(139,92,246,0.08);border-radius:8px;font-size:10px;font-family:monospace;color:#818cf8;">
+      Contract: 0x4B20...2c1a<br>⛓️ Block confirmed · Immutable
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat-item"><div class="stat-num" id="s1">0</div><div class="stat-lbl">Records Secured</div></div>
+  <div class="stat-item"><div class="stat-num" id="s2">0</div><div class="stat-lbl">Partner Hospitals</div></div>
+  <div class="stat-item"><div class="stat-num" id="s3">0</div><div class="stat-lbl">Blockchain Transactions</div></div>
+  <div class="stat-item"><div class="stat-num" id="s4">0</div><div class="stat-lbl">AI Analyses Done</div></div>
+</div>
+
+<!-- Features -->
+<section class="features" id="features">
+  <div class="section-badge">Platform Features</div>
+  <div class="section-title">Everything a Modern<br>Health System Needs</div>
+  <div class="features-grid">
+    <div class="feat-card" style="--accent:linear-gradient(90deg,#4f8ef7,#6366f1);--accent-bg:rgba(79,142,247,0.12)">
+      <div class="feat-icon">⛓️</div>
+      <div class="feat-title">Blockchain Access Control</div>
+      <div class="feat-desc">Patient-owned smart contracts enforce who can read each record. Cryptographically tamper-proof.</div>
+    </div>
+    <div class="feat-card" style="--accent:linear-gradient(90deg,#14b8a6,#4f8ef7);--accent-bg:rgba(20,184,166,0.12)">
+      <div class="feat-icon">🌐</div>
+      <div class="feat-title">IPFS Distributed Storage</div>
+      <div class="feat-desc">Files stored across decentralized nodes via Pinata. No single point of failure. Always available.</div>
+    </div>
+    <div class="feat-card" style="--accent:linear-gradient(90deg,#8b5cf6,#6366f1);--accent-bg:rgba(139,92,246,0.12)">
+      <div class="feat-icon">🤖</div>
+      <div class="feat-title">AI Medical Intelligence</div>
+      <div class="feat-desc">Automated summaries, risk scoring, and diagnostic insights generated per uploaded document.</div>
+    </div>
+    <div class="feat-card" style="--accent:linear-gradient(90deg,#f59e0b,#ef4444);--accent-bg:rgba(245,158,11,0.12)">
+      <div class="feat-icon">🏥</div>
+      <div class="feat-title">Hospital Transfer Network</div>
+      <div class="feat-desc">Encrypted record transfer between partner hospitals with live map visualization and status tracking.</div>
+    </div>
+    <div class="feat-card" style="--accent:linear-gradient(90deg,#10b981,#14b8a6);--accent-bg:rgba(16,185,129,0.12)">
+      <div class="feat-icon">🔐</div>
+      <div class="feat-title">Consent & Expiry System</div>
+      <div class="feat-desc">Grant time-limited access with countdown timers. Auto-revoke after expiry. Full audit trail.</div>
+    </div>
+    <div class="feat-card" style="--accent:linear-gradient(90deg,#6366f1,#8b5cf6);--accent-bg:rgba(99,102,241,0.12)">
+      <div class="feat-icon">💰</div>
+      <div class="feat-title">Insurance EDI Integration</div>
+      <div class="feat-desc">X12 837 format EDI processing with blockchain-verified claims. Instant fund release on approval.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Roles -->
+<section class="roles" id="roles">
+  <div class="section-badge">Three Roles</div>
+  <div class="section-title">One Platform, Complete Ecosystem</div>
+  <div class="roles-grid">
+    <a href="/demo-login/patient" class="role-card patient">
+      <span class="role-emoji">👤</span>
+      <div class="role-title">Patient</div>
+      <div class="role-desc">Upload records, grant access, track consent timers, book appointments, and control your health data.</div>
+      <div class="role-btn">Login as Patient →</div>
+    </a>
+    <a href="/demo-login/doctor" class="role-card doctor">
+      <span class="role-emoji">👨‍⚕️</span>
+      <div class="role-title">Doctor</div>
+      <div class="role-desc">View patient-granted records, add prescriptions, upload lab reports, and track patient vitals.</div>
+      <div class="role-btn">Login as Doctor →</div>
+    </a>
+    <a href="/demo-login/insurance" class="role-card insurance">
+      <span class="role-emoji">🏛️</span>
+      <div class="role-title">Insurance Agent</div>
+      <div class="role-desc">Review claims, verify records via blockchain, approve/reject, and trigger automated fund release.</div>
+      <div class="role-btn">Login as Agent →</div>
+    </a>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-box">
+    <h2>Ready to Secure Your<br><span class="grad-text">Health Records?</span></h2>
+    <p>Join the decentralized healthcare revolution. Your data, your control.</p>
+    <a href="/login" class="btn-primary" style="font-size:16px;padding:18px 44px;">🚀 Launch Dashboard</a>
+  </div>
+</section>
+
+<footer>⚕️ Medicyl · Built on Ethereum Blockchain · IPFS Storage · AI-Powered · © 2026</footer>
+
+<script>
+// ── Animated blockchain network canvas ──
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, nodes = [], edges = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  buildNodes();
+}
+
+function buildNodes() {
+  nodes = Array.from({length: 55}, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+    r: Math.random() * 2.5 + 1,
+    color: ['#4f8ef7','#14b8a6','#8b5cf6','#6366f1'][Math.floor(Math.random()*4)]
+  }));
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  // Move nodes
+  nodes.forEach(n => {
+    n.x += n.vx; n.y += n.vy;
+    if (n.x < 0 || n.x > W) n.vx *= -1;
+    if (n.y < 0 || n.y > H) n.vy *= -1;
+  });
+  // Draw edges
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 140) {
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.strokeStyle = `rgba(79,142,247,${0.12 * (1 - d/140)})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+  }
+  // Draw nodes
+  nodes.forEach(n => {
+    ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+    ctx.fillStyle = n.color + '88'; ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+
+window.addEventListener('resize', resize);
+resize(); draw();
+
+// ── Counter animation ──
+function animateCounter(id, target, suffix='') {
+  const el = document.getElementById(id);
+  let curr = 0;
+  const step = Math.ceil(target / 60);
+  const timer = setInterval(() => {
+    curr = Math.min(curr + step, target);
+    el.textContent = curr.toLocaleString() + suffix;
+    if (curr >= target) clearInterval(timer);
+  }, 20);
+}
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCounter('s1', 2341);
+      animateCounter('s2', 8);
+      animateCounter('s3', 14082);
+      animateCounter('s4', 892);
+      observer.disconnect();
+    }
+  });
+}, {threshold: 0.3});
+observer.observe(document.querySelector('.stats'));
+</script>
+</body>
+</html>

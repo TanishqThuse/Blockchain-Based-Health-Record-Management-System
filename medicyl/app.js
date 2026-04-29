@@ -61,12 +61,18 @@ app.use(bparser.json());
 // Make shared web3 available to route handlers
 app.set('web3', web3);
 
-app.get('/',(req,res)=>{
-    res.render("index",{message:null});
+// Landing page
+app.get('/', (req, res) => {
+    res.render('landing');
+});
+
+// Login page
+app.get('/login', (req, res) => {
+    res.render('index', { message: null });
 });
 
 
-app.post("/",async (req,res)=>{
+async function handleLogin(req, res) {
     try {
     var username=req.body.username;
     var password=req.body.password;
@@ -135,11 +141,9 @@ app.post("/",async (req,res)=>{
         console.error("Login error:", err.message);
         return res.render("index",{message:"Login failed: " + err.message});
     }
-});
-
-
-
-
+}
+app.post("/", handleLogin);
+app.post("/login", handleLogin);
 
 app.listen(4000,()=>{
     console.log("listening to PORT 4000");
@@ -158,12 +162,15 @@ doctor_patient(app);
 doctor_doc(app);
 admin(app);
 
-// New demo pages (UI only — no backend needed)
-app.get('/hospital_map', (req,res) => res.render('hospital_map'));
-app.get('/ai_assistant', (req,res) => res.render('ai_assistant'));
-app.get('/appointments', (req,res) => res.render('appointments'));
-app.get('/insurance', (req,res) => res.render('insurance'));
-app.get('/audit_logs', (req,res) => res.render('audit_logs'));
+// Role-aware shared pages — pass role so the right sidebar renders
+function withRole(view) {
+  return (req, res) => res.render(view, { role: req.session.usertype || 'patient' });
+}
+app.get('/hospital_map', withRole('hospital_map'));
+app.get('/ai_assistant', withRole('ai_assistant'));
+app.get('/appointments', withRole('appointments'));
+app.get('/insurance', withRole('insurance'));
+app.get('/audit_logs', withRole('audit_logs'));
 app.get('/insurance_agent', (req,res) => res.render('insurance_agent'));
 app.get('/doctor_demo', (req,res) => res.render('doctor_demo'));
 
