@@ -1,87 +1,109 @@
-<p align="center">
- <img height=100px src="./assets/logocc.png" alt="Medicyl-logo">
-</p>
-<h1 align="center">Medicyl</h1>
-
-<div align="center">
-  
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
-
-<h4>Medicyl is a blockchain-based <strong>Decentralized Health Record Management System</strong>. The system focuses on storing the patients' electronic health records efficiently and securely, thus providing the people better access and control of their records, and enabling easy and secure sharing of the records with doctors, hospitals, or insurance companies.</h4>
-
-</div>
-
------------------------------------------
-### Inspiration
-
-* An Electronic Health Record (EHR) is a digital version of a patient's medical and treatment histories. There is no authentic report on the number of  patients whose EHRs have been stored so far and an acute lack of security and privacy. Hence, a modern implementation of EHR is required  in India.
-
-* The idea that any person in India can go to any health service provider or pharmacy and have access to his or her health records in an electronic format is essential and can be life-saving in certain situations.
-
-------------------------------------------
-### Features
-
-A mapping of the challenges faced by the traditional system and the features implemented in Medicyl to solve these challenges can be seen in the image below. 
-
-<p align="center">
- <img height=350px src="./assets/features.png" alt="Features">
-</p>
-
-------------------------------------------
-### Demo
-
-* View a detailed demonstration of Medicyl [here](https://youtu.be/kDrJEgj7FdY).
-
-* [Flow Diagrams](./assets/flows.pdf) with screenshots and features:
-  
-  <h2 align="center">Patient</h2>
-  <p align="center">
-   <img height=400px src="./assets/patient.png" alt="Patient-Flow-Diagram">
-  </p>
+<h1 align="center">
   <br>
-  <h2 align="center">Doctor</h2>
-  <p align="center">
-   <img height=400px src="./assets/doctor.png" alt="Doctor-Flow-Diagram">
-  </p>
+  MediChain / Medicyl Nexus
+  <br>
+</h1>
 
-------------------------------------------
-### Installation
+<h4 align="center">A next-generation, decentralized Electronic Health Record (EHR) management system powered by Ethereum, IPFS, and a futuristic Glassmorphism UI.</h4>
 
-* Step I: Clone the Repository
-```sh
-      $ git clone https://github.com/priyamshah112/Medicyl.git      
+<p align="center">
+  <a href="#key-features">Key Features</a> •
+  <a href="#system-architecture">Architecture</a> •
+  <a href="#prerequisites">Prerequisites</a> •
+  <a href="#how-to-run">How To Run</a> •
+  <a href="#tech-stack">Tech Stack</a>
+</p>
+
+---
+
+## 🌟 Key Features
+
+MediChain completely overhauls traditional medical record storage by prioritizing **Patient Data Ownership**, **Cryptographic Security**, and an **Exceptional User Experience**.
+
+*   **🛡️ Cryptographic Security & Decentralization**
+    *   **Patient-Owned Data:** Patients have cryptographic control over their health records. Doctors must be explicitly granted access via Smart Contracts to view files.
+    *   **Immutable Storage (IPFS):** Medical records are uploaded to the InterPlanetary File System (via Pinata). Only the unique cryptographic hash (CID) is stored on the Ethereum blockchain, ensuring files can never be tampered with.
+    *   **MetaMask Authentication:** True Web3 login. No traditional passwords to steal; authentication is handled entirely by signing transactions with your Ethereum wallet.
+*   **🤖 AI-Assisted Healthcare Portal**
+    *   Integrated **Rule-based AI Chatbot** designed to assist patients, answer triage questions, and guide them through the platform effortlessly.
+*   **👑 Role-Based Access Control**
+    *   **Patient Dashboard:** Upload records, view history, and manage doctor access permissions.
+    *   **Doctor Dashboard:** View authorized patient files and append new diagnostic reports to a patient's medical history.
+    *   **Admin / Hospital Dashboard:** A centralized Web2 interface for hospital administrators to verify and authorize doctors before they can interact with the blockchain.
+*   **✨ Futuristic User Interface**
+    *   A completely redesigned, state-of-the-art **Dark-Themed Glassmorphism** aesthetic. Smooth gradients, responsive layouts, and interactive micro-animations provide a premium Web3 experience.
+
+---
+
+## 🏗️ System Architecture
+
+1.  **Frontend/Backend:** Built using Node.js, Express, and EJS templating.
+2.  **Blockchain Layer:** Ethereum Smart Contracts written in Solidity and deployed to a local Ganache network using Truffle.
+3.  **Storage Layer:** IPFS (InterPlanetary File System) via Pinata API.
+4.  **Wallet:** MetaMask browser extension for signing transactions and paying gas fees.
+
+---
+
+## 📋 Prerequisites
+
+Before running the project, ensure you have the following installed:
+*   **[Node.js](https://nodejs.org/en/)** (v14 or higher)
+*   **[Ganache](https://trufflesuite.com/ganache/)** (GUI or CLI for local blockchain)
+*   **[Truffle](https://trufflesuite.com/truffle/)** (`npm install -g truffle`)
+*   **[MetaMask](https://metamask.io/)** Browser Extension
+*   **Pinata Account:** You will need an API Key and Secret from [Pinata](https://www.pinata.cloud/) to upload files to IPFS.
+
+---
+
+## 🚀 How To Run
+
+Follow these steps to get the project running locally.
+
+### Step 1: Start Local Blockchain
+1. Open **Ganache** and start a new workspace.
+2. Ensure your RPC Server is running on **`HTTP://127.0.0.1:8545`** (Network ID: 1337).
+
+### Step 2: Deploy Smart Contracts
+Open a terminal in the root folder of this project and run:
+```bash
+truffle migrate --reset
 ```
-* Step II: Install the required packages
-```sh
-      # On the terminal move into Medicyl/medicyl directory
-      $ cd Medicyl/medicyl
-      $ npm install
+*This will compile your Solidity contracts and deploy them to your Ganache network.*
+
+### Step 3: Configure Environment Variables
+Navigate into the `medicyl` directory and create a `.env` file:
+```bash
+cd medicyl
 ```
-* Step III: Run the application
-```sh
-      $ node app.js
+Add your Pinata API keys to the `.env` file:
+```env
+PINATA_API_KEY=your_api_key_here
+PINATA_SECRET_API_KEY=your_secret_api_key_here
 ```
 
-------------------------------------------
-### Note
-- This project was done in less than `24 hours with minimal pre-preparation` at institute-level round of Smart India Hackathon 2020.
+### Step 4: Install Dependencies & Start Server
+While still inside the `medicyl` directory, install the required NPM packages and start the app:
+```bash
+npm install
+npm start
+```
+The server will start running! Open your browser and navigate to: **`http://localhost:8000`**
 
-------------------------------------------
-### Contributors
+### Step 5: Connect MetaMask
+1. Open your MetaMask extension.
+2. Switch to your Localhost network (`http://127.0.0.1:8545`).
+3. Import one of the private keys from your Ganache accounts to use as your testing wallet.
 
-Mihir Gandhi - [mihir-m-gandhi](https://github.com/mihir-m-gandhi)
+---
 
-Priyam Shah- [priyamshah112](https://github.com/priyamshah112)
+## 💻 Tech Stack
 
-Mihir Shah - [mihir-ms](https://github.com/mihir-ms)
+*   **Frontend:** HTML, Vanilla CSS (Glassmorphism), JavaScript, EJS
+*   **Backend:** Node.js, Express.js
+*   **Web3 Integration:** Web3.js / Ethers.js, MetaMask
+*   **Smart Contracts:** Solidity, Truffle, Ganache
+*   **Decentralized Storage:** IPFS, Pinata API
 
-Alisasgar Haji - [Aliasgarhaji110](https://github.com/Aliasgarhaji110)
+---
 
-Kruti Shah - [kruti0201](https://github.com/kruti0201)
-
-Vishal Kothari - [vishaljkk](https://github.com/vishaljkk)
-
-
-------------------------------------------
-### License
-This project is licensed under the MIT - see the [LICENSE](./LICENSE) file for details.
+> **Note for Academics:** This project was developed as part of a Course Project for "Cyber Security and Blockchain". It specifically addresses the CIA Triad (Confidentiality, Integrity, Availability) by eliminating central points of failure and enforcing cryptographic access controls over sensitive patient data.
