@@ -1,0 +1,37 @@
+<!-- views/partials/header.ejs — Patient Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">⚕️</div>
+    <span class="brand-name">Medicyl</span>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="avatar" id="sidebar-avatar">U</div>
+    <div class="user-info">
+      <span class="username" id="sidebar-username">Patient</span>
+      <span class="role-badge patient">Patient</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <span class="nav-section-label">Main</span>
+    <a href="/dashboard"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="/addrecord"><span class="nav-icon">📋</span> Add Record</a>
+    <a href="/adddoctor"><span class="nav-icon">👨‍⚕️</span> My Doctors</a>
+
+    <span class="nav-section-label">Features</span>
+    <a href="/ai_assistant"><span class="nav-icon">🤖</span> AI Assistant</a>
+    <a href="/hospital_map"><span class="nav-icon">🗺️</span> Hospital Map</a>
+    <a href="/appointments"><span class="nav-icon">📅</span> Appointments</a>
+    <a href="/insurance"><span class="nav-icon">💰</span> Insurance</a>
+    <a href="/audit_logs"><span class="nav-icon">📊</span> Audit Logs</a>
+
+    <span class="nav-section-label">Account</span>
+    <a href="/profile"><span class="nav-icon">👤</span> Profile</a>
+    <a href="/admin"><span class="nav-icon">🛡️</span> Admin Panel</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="/"><span>🚪</span> Logout</a>
+  </div>
+</aside>

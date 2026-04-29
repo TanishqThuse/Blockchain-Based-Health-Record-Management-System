@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>Patient Records | Medicyl Doctor</title>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header_doctor %>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Patient Management</h1>
+        <div class="breadcrumb-text">Doctor Panel / My Patients</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Stats -->
+      <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 28px;">
+        <div class="stat-card">
+          <div class="stat-icon teal">🧑‍🤝‍🧑</div>
+          <div class="stat-info">
+            <div class="stat-value"><%= patientDocs ? patientDocs.length : '—' %></div>
+            <div class="stat-label">Records Found</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">📋</div>
+          <div class="stat-info">
+            <div class="stat-value"><%= searchedUser ? searchedUser : '—' %></div>
+            <div class="stat-label">Patient Searched</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">⛓️</div>
+          <div class="stat-info">
+            <div class="stat-value">Active</div>
+            <div class="stat-label">Blockchain Status</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Patient -->
+      <div class="glass-card" style="margin-bottom: 24px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+          <div style="width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#14b8a6,#4f8ef7);display:flex;align-items:center;justify-content:center;font-size:18px;">🔍</div>
+          <h2 style="font-size:15px;font-weight:700;margin:0;">Find Patient Records</h2>
+        </div>
+        <form method="POST" action="/doctor_patient">
+          <div style="display:flex;gap:12px;align-items:flex-end;">
+            <div style="flex:1;">
+              <label class="form-label-med">Patient Username</label>
+              <input type="text" name="patient_username" class="form-control-med"
+                placeholder="Enter exact patient username (e.g. TanishqThuse)"
+                value="<%= searchedUser || '' %>" required>
+            </div>
+            <button type="submit" class="btn-med btn-med-primary" style="flex-shrink:0;margin-bottom:0;">🔍 Search Patient</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Results -->
+      <% if (patientDocs !== null) { %>
+        <div class="section-header">
+          <h2>📂 Records for: <span style="color:#4f8ef7;"><%= searchedUser %></span></h2>
+          <span class="badge-med badge-info"><%= patientDocs.length %> Records</span>
+        </div>
+        <div class="section-divider"></div>
+
+        <% if (patientDocs.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No Records Found</h3>
+            <p>No records found for user "<%= searchedUser %>". The patient may not have uploaded any documents yet, or may not have granted you access.</p>
+          </div>
+        <% } else { %>
+          <div class="records-grid">
+            <% for (var i = 0; i < patientDocs.length; i++) { %>
+              <div class="record-card">
+                <div class="record-card-header">
+                  <span class="badge-med
+                    <%= patientDocs[i].type === 'Blood Test' ? 'badge-danger' :
+                       patientDocs[i].type === 'X-Ray' ? 'badge-purple' :
+                       patientDocs[i].type === 'MRI' ? 'badge-info' :
+                       patientDocs[i].type === 'Prescription' ? 'badge-success' : 'badge-warning' %>">
+                    <%= patientDocs[i].type %>
+                  </span>
+                  <% if (patientDocs[i].ipfsHash) { %>
+                    <a href="https://ipfs.io/ipfs/<%= patientDocs[i].ipfsHash %>" target="_blank"
+                      class="btn-med btn-med-sm" style="background:rgba(79,142,247,0.1);color:#4f8ef7;border:none;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;">
+                      👁 View
+                    </a>
+                  <% } else { %>
+                    <span style="font-size:11px;color:#475569;padding:5px 12px;">No File</span>
+                  <% } %>
+                </div>
+                <div class="record-card-body">
+                  <h5><%= patientDocs[i].name %></h5>
+                  <p><%= patientDocs[i].description || 'No description provided.' %></p>
+                </div>
+                <div class="record-card-footer">
+                  <span>🗓 <%= patientDocs[i].date %></span>
+                  <span style="color:<%= patientDocs[i].ipfsHash ? '#10b981' : '#64748b' %>;">
+                    <%= patientDocs[i].ipfsHash ? '✅ On IPFS' : '⚠️ No Hash' %>
+                  </span>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      <% } else { %>
+        <!-- Initial state — no search yet -->
+        <div class="empty-state">
+          <div class="empty-icon">👥</div>
+          <h3>Search for a Patient</h3>
+          <p>Enter a patient's exact username above to view their medical records. Access is controlled by the patient via blockchain permissions.</p>
+        </div>
+      <% } %>
+
+    </div>
+    <% include partials/footer %>
+  </div>
+</div>
+</body>
+</html>

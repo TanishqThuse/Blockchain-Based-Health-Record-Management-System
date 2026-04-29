@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>Add Record | Medicyl</title>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header %>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Add Health Record</h1>
+        <div class="breadcrumb-text">Home / Dashboard / Add Record</div>
+      </div>
+      <div class="topbar-right">
+        <a href="/dashboard" class="btn-med btn-med-outline btn-med-sm">← Back to Dashboard</a>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div style="max-width: 720px; margin: 0 auto;">
+
+        <div class="glass-card">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+            <div style="width: 42px; height: 42px; border-radius: 10px; background: linear-gradient(135deg, #4f8ef7, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 20px;">📋</div>
+            <div>
+              <h2 style="font-size: 16px; font-weight: 700; margin: 0;">Upload Medical Document</h2>
+              <p style="font-size: 12px; color: #64748b; margin: 2px 0 0;">Files are stored on IPFS and secured by blockchain</p>
+            </div>
+          </div>
+
+          <form enctype="multipart/form-data" method="POST" id="add-record-form">
+
+            <div class="form-row-grid" style="margin-bottom:0;">
+              <div class="form-group-med">
+                <label class="form-label-med">Username</label>
+                <input name="username" type="text" class="form-control-med" disabled placeholder="Auto-filled from session" style="opacity:0.5;">
+              </div>
+              <div class="form-group-med">
+                <label class="form-label-med">Full Name</label>
+                <input name="fullname" type="text" class="form-control-med" disabled placeholder="Auto-filled" style="opacity:0.5;">
+              </div>
+            </div>
+
+            <hr style="border-color: rgba(255,255,255,0.06); margin: 8px 0 20px;">
+
+            <div class="form-row-grid">
+              <div class="form-group-med">
+                <label class="form-label-med">Document Name *</label>
+                <input name="name" type="text" class="form-control-med" placeholder="e.g. Blood Report 2024" required>
+              </div>
+              <div class="form-group-med">
+                <label class="form-label-med">Document Type *</label>
+                <select class="form-control-med" name="type" required>
+                  <option value="" disabled selected>Select type</option>
+                  <option value="Blood Test">🩸 Blood Test</option>
+                  <option value="Urine Test">🔬 Urine Test</option>
+                  <option value="X-Ray">🦴 X-Ray</option>
+                  <option value="MRI">🧠 MRI</option>
+                  <option value="Prescription">💊 Prescription</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group-med">
+              <label class="form-label-med">Date of Record *</label>
+              <input type="date" class="form-control-med" name="date" required>
+            </div>
+
+            <div class="form-group-med">
+              <label class="form-label-med">Description</label>
+              <textarea
+                class="form-control-med"
+                name="description"
+                placeholder="Brief description of this document (optional)"
+                rows="3"
+                style="resize: vertical;"
+              ></textarea>
+            </div>
+
+            <div class="form-group-med">
+              <label class="form-label-med">Upload File (Image / PDF) *</label>
+              <div id="file-drop-zone" style="
+                border: 2px dashed rgba(79,142,247,0.3);
+                border-radius: 10px;
+                padding: 32px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.25s;
+                background: rgba(79,142,247,0.03);
+              " onclick="document.getElementById('file-input').click()">
+                <div style="font-size: 32px; margin-bottom: 8px;">📁</div>
+                <p style="color: #94a3b8; font-size: 13px; margin: 0;">Click or drag & drop files here</p>
+                <p style="color: #64748b; font-size: 11px; margin: 4px 0 0;">Supports JPG, PNG, PDF · Max 10MB</p>
+                <p id="file-name-display" style="color: #4f8ef7; font-size: 12px; font-weight: 600; margin-top: 10px; display: none;"></p>
+              </div>
+              <input type="file" id="file-input" name="myFiles" accept="image/*,.pdf" multiple
+                style="display:none" onchange="showFileName(this)">
+            </div>
+
+            <div style="padding: 12px 16px; background: rgba(79,142,247,0.06); border: 1px solid rgba(79,142,247,0.15); border-radius: 8px; font-size: 12px; color: #94a3b8; margin-bottom: 20px;">
+              🔗 Your file will be uploaded to IPFS and the hash will be stored on the Ethereum blockchain. Only you and the doctors you authorize can access it.
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+              <button type="submit" id="upload-btn" class="btn-med btn-med-primary">
+                ⬆️ Upload Record
+              </button>
+              <a href="/dashboard" class="btn-med btn-med-outline">Cancel</a>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+    <% include partials/footer %>
+  </div>
+</div>
+
+<script>
+function showFileName(input) {
+  const display = document.getElementById('file-name-display');
+  if (input.files.length > 0) {
+    const names = Array.from(input.files).map(f => f.name).join(', ');
+    display.textContent = '✅ Selected: ' + names;
+    display.style.display = 'block';
+    document.getElementById('file-drop-zone').style.borderColor = 'rgba(34,197,94,0.5)';
+  }
+}
+
+// Drag and drop
+const dropZone = document.getElementById('file-drop-zone');
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.style.background = 'rgba(79,142,247,0.08)';
+  dropZone.style.borderColor = 'rgba(79,142,247,0.6)';
+});
+dropZone.addEventListener('dragleave', () => {
+  dropZone.style.background = 'rgba(79,142,247,0.03)';
+  dropZone.style.borderColor = 'rgba(79,142,247,0.3)';
+});
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  const fi = document.getElementById('file-input');
+  fi.files = e.dataTransfer.files;
+  showFileName(fi);
+});
+
+document.getElementById('add-record-form').addEventListener('submit', function() {
+  const btn = document.getElementById('upload-btn');
+  btn.innerHTML = '<span class="spinner"></span> Uploading to IPFS...';
+  btn.disabled = true;
+});
+</script>
+</body>
+</html>

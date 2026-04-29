@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>Dashboard | Medicyl</title>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header %>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>My Health Records</h1>
+        <div class="breadcrumb-text">Home / Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <a href="/addrecord" class="btn-med btn-med-primary btn-med-sm">
+          ➕ Add Record
+        </a>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Stats Row -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">📋</div>
+          <div class="stat-info">
+            <div class="stat-value"><%= DocList.length %></div>
+            <div class="stat-label">Total Records</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon teal">👨‍⚕️</div>
+          <div class="stat-info">
+            <div class="stat-value">—</div>
+            <div class="stat-label">Doctors with Access</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">⛓️</div>
+          <div class="stat-info">
+            <div class="stat-value">Active</div>
+            <div class="stat-label">Blockchain Status</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">🔐</div>
+          <div class="stat-info">
+            <div class="stat-value">Encrypted</div>
+            <div class="stat-label">Data Security</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Records Section -->
+      <div class="section-header">
+        <h2>📂 Your Medical Records</h2>
+        <span class="badge-med badge-info"><%= DocList.length %> Records</span>
+      </div>
+      <div class="section-divider"></div>
+
+      <% if (DocList.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-icon">📂</div>
+          <h3>No Records Yet</h3>
+          <p>Upload your first health document to get started.</p>
+          <a href="/addrecord" class="btn-med btn-med-primary">Upload Your First Record</a>
+        </div>
+      <% } else { %>
+        <div class="records-grid">
+          <% for(var i = 0; i < DocList.length; i++) { %>
+            <div class="record-card">
+              <div class="record-card-header">
+                <span class="badge-med
+                  <%= DocList[i].type === 'Blood Test' ? 'badge-danger' :
+                     DocList[i].type === 'X-Ray' ? 'badge-purple' :
+                     DocList[i].type === 'MRI' ? 'badge-info' :
+                     DocList[i].type === 'Prescription' ? 'badge-success' : 'badge-warning' %>">
+                  <%= DocList[i].type %>
+                </span>
+                <form method="POST" style="margin:0;">
+                  <input type="hidden" name="docn" value="<%= DocList[i].name %>">
+                  <button type="submit" class="btn-med btn-med-sm" style="background:rgba(79,142,247,0.1);color:#4f8ef7;border:none;cursor:pointer;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;">
+                    👁 View
+                  </button>
+                </form>
+              </div>
+              <div class="record-card-body">
+                <h5><%= DocList[i].name %></h5>
+                <p><%= DocList[i].description || 'No description provided.' %></p>
+              </div>
+              <div class="record-card-footer">
+                <span>🗓 <%= DocList[i].date %></span>
+                <span style="color:#64748b;">🔗 IPFS</span>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <% include partials/footer %>
+  </div>
+</div>
+
+<script>
+// Set sidebar username from session if available
+// Since this is server-side EJS, we use a placeholder you can wire up
+document.addEventListener('DOMContentLoaded', function () {
+  // Highlight active nav item
+  const links = document.querySelectorAll('.sidebar-nav a');
+  links.forEach(l => {
+    if (l.getAttribute('href') === '/dashboard') l.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

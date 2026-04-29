@@ -1,0 +1,36 @@
+<!-- views/partials/header_doctor.ejs — Doctor Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">⚕️</div>
+    <span class="brand-name">Medicyl</span>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="avatar" style="background: linear-gradient(135deg, #14b8a6, #4f8ef7);">D</div>
+    <div class="user-info">
+      <span class="username">Doctor</span>
+      <span class="role-badge doctor">Doctor</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <span class="nav-section-label">Practice</span>
+    <a href="/doctor_patient"><span class="nav-icon">🧑‍🤝‍🧑</span> My Patients</a>
+    <a href="/doctor_doc"><span class="nav-icon">📄</span> Documents</a>
+
+    <span class="nav-section-label">Features</span>
+    <a href="/ai_assistant"><span class="nav-icon">🤖</span> AI Assistant</a>
+    <a href="/hospital_map"><span class="nav-icon">🗺️</span> Hospital Map</a>
+    <a href="/appointments"><span class="nav-icon">📅</span> Appointments</a>
+    <a href="/audit_logs"><span class="nav-icon">📊</span> Audit Logs</a>
+
+    <span class="nav-section-label">Account</span>
+    <a href="/profile"><span class="nav-icon">👤</span> Profile</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="/">
+      <span>🚪</span> Logout
+    </a>
+  </div>
+</aside>

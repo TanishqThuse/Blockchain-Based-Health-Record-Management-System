@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>Audit Logs | Medicyl</title>
+  <style>
+    .log-table { width:100%;border-collapse:collapse;font-size:12px; }
+    .log-table th { text-align:left;padding:10px 14px;color:#64748b;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid rgba(255,255,255,0.06); }
+    .log-table td { padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.03);color:#cbd5e1;vertical-align:middle; }
+    .log-table tr:hover td { background:rgba(79,142,247,0.03); }
+    .action-chip { padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700; }
+    .a-view { background:rgba(79,142,247,0.12);color:#4f8ef7; }
+    .a-grant { background:rgba(16,185,129,0.12);color:#10b981; }
+    .a-revoke { background:rgba(239,68,68,0.12);color:#ef4444; }
+    .a-upload { background:rgba(245,158,11,0.12);color:#f59e0b; }
+    .a-login { background:rgba(99,102,241,0.12);color:#818cf8; }
+    .log-hash { font-family:monospace;font-size:10px;color:#475569; }
+    .filter-bar { display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center; }
+    .filter-btn { padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#64748b;font-size:11px;cursor:pointer;transition:all 0.2s; }
+    .filter-btn.active { background:rgba(79,142,247,0.12);border-color:rgba(79,142,247,0.4);color:#4f8ef7; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left"><h1>📊 Audit Logs</h1><div class="breadcrumb-text">Home / Audit Logs</div></div>
+      <div class="topbar-right"><span class="badge-med badge-success">⛓️ Blockchain Verified</span></div>
+    </div>
+    <div class="page-body">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><div class="stat-value">48</div><div class="stat-label">Total Events</div></div></div>
+        <div class="stat-card"><div class="stat-icon teal">👁</div><div class="stat-info"><div class="stat-value">21</div><div class="stat-label">Views</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">🔑</div><div class="stat-info"><div class="stat-value">14</div><div class="stat-label">Access Granted</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">🚫</div><div class="stat-info"><div class="stat-value">3</div><div class="stat-label">Revocations</div></div></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <span style="font-size:11px;color:#64748b;font-weight:600;">Filter:</span>
+        <button class="filter-btn active" onclick="filterLogs('all',this)">All</button>
+        <button class="filter-btn" onclick="filterLogs('view',this)">Views</button>
+        <button class="filter-btn" onclick="filterLogs('grant',this)">Access Granted</button>
+        <button class="filter-btn" onclick="filterLogs('revoke',this)">Revoked</button>
+        <button class="filter-btn" onclick="filterLogs('upload',this)">Uploads</button>
+        <input type="text" class="form-control-med" placeholder="Search by user or document..." style="margin-left:auto;max-width:200px;padding:6px 12px;font-size:11px;" oninput="searchLogs(this.value)">
+      </div>
+
+      <div class="glass-card" style="padding:0;overflow:hidden;">
+        <table class="log-table" id="log-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Action</th>
+              <th>Document</th>
+              <th>IP Address</th>
+              <th>TX Hash</th>
+            </tr>
+          </thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+
+      <div style="text-align:center;margin-top:14px;font-size:11px;color:#475569;">
+        All events are permanently recorded on the Ethereum blockchain. Records are immutable and tamper-proof.
+      </div>
+    </div>
+    <% include partials/footer %>
+  </div>
+</div>
+<script>
+const logs = [
+  {time:'2026-04-29 22:47',user:'TanishqThuse (You)',action:'view',doc:'document prescription',ip:'192.168.1.4',tx:'0x78225f...8f508'},
+  {time:'2026-04-29 21:30',user:'Dr. Rajesh Sharma',action:'view',doc:'my perscription',ip:'192.168.2.11',tx:'0xa1b2c3...d4e5f'},
+  {time:'2026-04-29 20:15',user:'TanishqThuse (You)',action:'grant',doc:'test-docs',ip:'192.168.1.4',tx:'0xf1e2d3...c4b5a'},
+  {time:'2026-04-29 18:00',user:'TanishqThuse (You)',action:'upload',doc:'test-docs',ip:'192.168.1.4',tx:'0xaabbcc...ddeeff'},
+  {time:'2026-04-28 14:32',user:'Dr. Anjali Patel',action:'view',doc:'my perscription',ip:'10.0.0.23',tx:'0x112233...445566'},
+  {time:'2026-04-28 11:00',user:'TanishqThuse (You)',action:'login',doc:'—',ip:'192.168.1.4',tx:'0x778899...aabbcc'},
+  {time:'2026-04-27 09:15',user:'TanishqThuse (You)',action:'revoke',doc:'document prescription',ip:'192.168.1.4',tx:'0xccddee...ff0011'},
+  {time:'2026-04-26 16:45',user:'TanishqThuse (You)',action:'grant',doc:'document prescription',ip:'192.168.1.4',tx:'0x223344...556677'},
+  {time:'2026-04-25 10:30',user:'TanishqThuse (You)',action:'upload',doc:'document prescription',ip:'192.168.1.4',tx:'0x99aabb...ccddef'},
+  {time:'2026-04-24 08:00',user:'TanishqThuse (You)',action:'login',doc:'—',ip:'192.168.1.4',tx:'0xffeedd...ccbbaa'},
+];
+const actionLabel = {view:'👁 View',grant:'✅ Access Granted',revoke:'🚫 Revoked',upload:'📤 Upload',login:'🔐 Login'};
+const actionClass = {view:'a-view',grant:'a-grant',revoke:'a-revoke',upload:'a-upload',login:'a-login'};
+let currentFilter = 'all';
+
+function renderLogs(data) {
+  const body = document.getElementById('log-body');
+  body.innerHTML = data.map(l => `
+    <tr data-action="${l.action}">
+      <td style="color:#64748b;font-family:monospace;font-size:11px;">${l.time}</td>
+      <td>${l.user}</td>
+      <td><span class="action-chip ${actionClass[l.action]}">${actionLabel[l.action]}</span></td>
+      <td style="color:#94a3b8;">${l.doc}</td>
+      <td class="log-hash">${l.ip}</td>
+      <td class="log-hash">${l.tx}</td>
+    </tr>`).join('');
+}
+renderLogs(logs);
+
+function filterLogs(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLogs(type === 'all' ? logs : logs.filter(l => l.action === type));
+}
+function searchLogs(q) {
+  const filtered = logs.filter(l => l.user.toLowerCase().includes(q.toLowerCase()) || l.doc.toLowerCase().includes(q.toLowerCase()));
+  renderLogs(filtered);
+}
+</script>
+</body>
+</html>

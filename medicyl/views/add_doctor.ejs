@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>My Doctors | Medicyl</title>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header %>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>My Doctors</h1>
+        <div class="breadcrumb-text">Home / My Doctors</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start;">
+
+        <!-- Search & Add Doctor -->
+        <div class="glass-card">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+            <div style="width: 38px; height: 38px; border-radius: 8px; background: linear-gradient(135deg, #14b8a6,#4f8ef7); display:flex;align-items:center;justify-content:center;font-size:18px;">🔍</div>
+            <h2 style="font-size:15px; font-weight:700; margin:0;">Find & Add Doctor</h2>
+          </div>
+
+          <div class="form-group-med">
+            <label class="form-label-med">Search by Doctor Username</label>
+            <div style="display:flex;gap:10px;">
+              <input id="search_key" type="text" class="form-control-med" placeholder="Enter doctor's username" style="flex:1;">
+              <button onclick="search()" class="btn-med btn-med-teal" style="flex-shrink:0;">Search</button>
+            </div>
+          </div>
+
+          <div id="doctor-info" style="display:none; margin-top: 16px;">
+            <div style="padding: 16px; background: rgba(20,184,166,0.06); border: 1px solid rgba(20,184,166,0.2); border-radius: 10px;">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#4f8ef7);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;">👨‍⚕️</div>
+                <div>
+                  <div id="doc-name-display" style="font-size:14px;font-weight:600;color:#e2e8f0;"></div>
+                  <div id="doc-spec-display" style="font-size:12px;color:#94a3b8;"></div>
+                </div>
+              </div>
+              <div id="doc-hospital-display" style="font-size:12px;color:#94a3b8;margin-bottom:14px;">🏥 —</div>
+              <form method="POST" action="/adddoctor">
+                <input type="hidden" id="hidden-name" name="name" value="">
+                <input type="hidden" id="hidden-spec" name="specialization" value="">
+                <input type="hidden" id="hidden-hosp" name="hospital" value="">
+                <div style="display:flex;gap:10px;">
+                  <button type="submit" name="add" class="btn-med btn-med-primary btn-med-sm">✅ Grant Access</button>
+                  <button type="button" onclick="clearSearch()" class="btn-med btn-med-danger btn-med-sm">✕ Clear</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div id="search-loading" style="display:none; text-align: center; padding: 20px; color: #94a3b8; font-size: 13px;">
+            <span class="spinner"></span> Searching...
+          </div>
+
+          <div id="search-empty" style="display:none; text-align: center; padding: 20px; color: #64748b; font-size: 13px;">
+            ❌ No doctor found with that username.
+          </div>
+        </div>
+
+        <!-- Info Panel -->
+        <div>
+          <div class="glass-card" style="margin-bottom: 16px;">
+            <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px;">How It Works</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="display: flex; gap: 12px; align-items: flex-start; font-size: 13px; color: #94a3b8;">
+                <span style="font-size:18px; flex-shrink:0;">1️⃣</span>
+                <div>Search for a doctor by their Medicyl username</div>
+              </div>
+              <div style="display: flex; gap: 12px; align-items: flex-start; font-size: 13px; color: #94a3b8;">
+                <span style="font-size:18px; flex-shrink:0;">2️⃣</span>
+                <div>Review their profile and specialization</div>
+              </div>
+              <div style="display: flex; gap: 12px; align-items: flex-start; font-size: 13px; color: #94a3b8;">
+                <span style="font-size:18px; flex-shrink:0;">3️⃣</span>
+                <div>Click <b style="color:#e2e8f0;">Grant Access</b> to allow them to view your records</div>
+              </div>
+              <div style="display: flex; gap: 12px; align-items: flex-start; font-size: 13px; color: #94a3b8;">
+                <span style="font-size:18px; flex-shrink:0;">4️⃣</span>
+                <div>You can revoke access at any time</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div style="text-align:center; padding: 10px;">
+              <div style="font-size:32px; margin-bottom:10px;">🔗</div>
+              <div style="font-size:12px; color:#64748b;">Access control is enforced by Ethereum smart contracts. No intermediary can override your permissions.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <% include partials/footer %>
+  </div>
+</div>
+
+<script>
+function search() {
+  const key = document.getElementById('search_key').value.trim();
+  if (!key) return;
+
+  document.getElementById('doctor-info').style.display = 'none';
+  document.getElementById('search-empty').style.display = 'none';
+  document.getElementById('search-loading').style.display = 'block';
+
+  $.ajax({
+    url: '/adddoctor',
+    type: 'GET',
+    data: { username: key },
+    success: function(data) {
+      document.getElementById('search-loading').style.display = 'none';
+      if (data && data.fullname) {
+        document.getElementById('doc-name-display').textContent = data.fullname;
+        document.getElementById('doc-spec-display').textContent = data.specialization || 'Specialist';
+        document.getElementById('doc-hospital-display').textContent = '🏥 ' + (data.hospital || 'Independent Practice');
+        document.getElementById('hidden-name').value = data.fullname;
+        document.getElementById('hidden-spec').value = data.specialization || '';
+        document.getElementById('hidden-hosp').value = data.hospital || '';
+        document.getElementById('doctor-info').style.display = 'block';
+      } else {
+        document.getElementById('search-empty').style.display = 'block';
+      }
+    },
+    error: function() {
+      document.getElementById('search-loading').style.display = 'none';
+      document.getElementById('search-empty').style.display = 'block';
+    }
+  });
+}
+
+function clearSearch() {
+  document.getElementById('search_key').value = '';
+  document.getElementById('doctor-info').style.display = 'none';
+  document.getElementById('search-empty').style.display = 'none';
+}
+
+document.getElementById('search_key').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') search();
+});
+</script>
+</body>
+</html>

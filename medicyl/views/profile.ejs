@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>Profile | Medicyl</title>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header %>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>My Profile</h1>
+        <div class="breadcrumb-text">Home / Profile</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div style="display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start;">
+
+        <!-- Left: Avatar Card -->
+        <div>
+          <div class="glass-card" style="text-align: center;">
+            <div class="profile-avatar-big" id="profile-initials">U</div>
+            <h3 style="font-size:16px; font-weight:700; margin-bottom:4px;" id="profile-name-display">User</h3>
+            <span class="badge-med badge-info" style="margin: 4px auto 16px; display: inline-flex;">🏥 Patient</span>
+            <hr style="border-color: rgba(255,255,255,0.08); margin: 16px 0;">
+            <div style="text-align: left;">
+              <div style="font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px;">Account Info</div>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="font-size: 13px; color: #94a3b8;">🔑 Role: <span style="color:#e2e8f0; font-weight:500;">Patient</span></div>
+                <div style="font-size: 13px; color: #94a3b8;">⛓️ Blockchain: <span style="color:#22c55e; font-weight:500;">Connected</span></div>
+                <div style="font-size: 13px; color: #94a3b8;">🔐 Data: <span style="color:#4f8ef7; font-weight:500;">Encrypted</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Edit Form -->
+        <div>
+          <div class="glass-card">
+            <div class="section-header" style="margin-bottom: 20px;">
+              <h2>Personal Information</h2>
+            </div>
+
+            <form method="POST" id="profile-form">
+              <div class="form-row-grid">
+                <div class="form-group-med">
+                  <label class="form-label-med">Full Name</label>
+                  <input type="text" name="first_name" class="form-control-med" placeholder="Your full name"
+                    value="<% if (typeof userData !== 'undefined' && userData) { %><%= userData.fullname || '' %><% } %>">
+                </div>
+                <div class="form-group-med">
+                  <label class="form-label-med">Date of Birth</label>
+                  <input type="date" name="last_name" class="form-control-med"
+                    value="<% if (typeof userData !== 'undefined' && userData) { %><%= userData.dob || '' %><% } %>">
+                </div>
+              </div>
+
+              <div class="form-row-grid">
+                <div class="form-group-med">
+                  <label class="form-label-med">Gender</label>
+                  <input type="text" name="gender" class="form-control-med"
+                    value="<% if (typeof userData !== 'undefined' && userData) { %><%= userData.gender || 'Not specified' %><% } %>">
+                </div>
+                <div class="form-group-med">
+                  <label class="form-label-med">Contact Number</label>
+                  <input type="text" name="contact" class="form-control-med" placeholder="Contact number"
+                    value="<% if (typeof userData !== 'undefined' && userData) { %><%= userData.contact || '' %><% } %>">
+                </div>
+              </div>
+
+              <hr style="border-color: rgba(255,255,255,0.06); margin: 20px 0;">
+              <div style="font-size: 13px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 16px;">Health Information</div>
+
+              <div class="form-row-grid-3">
+                <div class="form-group-med">
+                  <label class="form-label-med">Height (cm)</label>
+                  <input type="text" name="height" class="form-control-med" placeholder="e.g. 170"
+                    value="<% if (typeof userData !== 'undefined' && userData) { %><%= userData.height || '' %><% } %>">
+                </div>
+                <div class="form-group-med">
+                  <label class="form-label-med">Weight (kg)</label>
+                  <input type="text" name="weight" class="form-control-med" placeholder="e.g. 70"
+                    value="<% if (typeof userData !== 'undefined' && userData) { %><%= userData.weight || '' %><% } %>">
+                </div>
+                <div class="form-group-med">
+                  <label class="form-label-med">Blood Group</label>
+                  <input type="text" name="blood" class="form-control-med" placeholder="e.g. B+"
+                    value="<% if (typeof userData !== 'undefined' && userData) { %><%= userData.bloodgroup || '' %><% } %>">
+                </div>
+              </div>
+
+              <div class="form-group-med">
+                <label class="form-label-med">Critical Information / Allergies</label>
+                <input type="text" name="critical" class="form-control-med" placeholder="e.g. Allergic to penicillin"
+                  value="<% if (typeof userData !== 'undefined' && userData) { %><%= userData.criticalinfo || '' %><% } %>">
+              </div>
+
+              <div style="padding: 12px 16px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); border-radius: 8px; font-size: 12px; color: #f59e0b; margin-bottom: 20px;">
+                ⚠️ Critical information is visible to doctors you grant access to. Keep it accurate and up to date.
+              </div>
+
+              <button type="submit" name="submit" class="btn-med btn-med-primary">
+                💾 Update Profile
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <% include partials/footer %>
+  </div>
+</div>
+</body>
+</html>

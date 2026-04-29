@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>Appointments | Medicyl</title>
+  <style>
+    .appt-layout { display:grid;grid-template-columns:1fr 340px;gap:20px; }
+    .cal-grid { display:grid;grid-template-columns:repeat(7,1fr);gap:4px; }
+    .cal-day-hdr { text-align:center;font-size:10px;font-weight:700;color:#64748b;padding:6px 0;text-transform:uppercase; }
+    .cal-day { text-align:center;padding:10px 4px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;color:#94a3b8; }
+    .cal-day:hover { background:rgba(79,142,247,0.12);color:#e2e8f0; }
+    .cal-day.has-appt { color:#4f8ef7;position:relative; }
+    .cal-day.has-appt::after { content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#4f8ef7; }
+    .cal-day.today { background:linear-gradient(135deg,#4f8ef7,#6366f1);color:#fff; }
+    .cal-day.selected { background:rgba(79,142,247,0.2);color:#4f8ef7;border:1px solid rgba(79,142,247,0.4); }
+    .appt-card { padding:14px 16px;background:rgba(79,142,247,0.05);border:1px solid rgba(79,142,247,0.15);border-radius:12px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all 0.2s; }
+    .appt-card:hover { background:rgba(79,142,247,0.1); }
+    .appt-time { min-width:54px;text-align:center;background:rgba(79,142,247,0.12);border-radius:8px;padding:6px;font-size:11px;font-weight:700;color:#4f8ef7; }
+    .appt-info h4 { font-size:13px;font-weight:700;margin:0 0 2px;color:#e2e8f0; }
+    .appt-info p { font-size:11px;color:#64748b;margin:0; }
+    .status-dot { width:8px;height:8px;border-radius:50%;margin-left:auto;flex-shrink:0; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left"><h1>📅 Appointments</h1><div class="breadcrumb-text">Home / Appointments</div></div>
+      <div class="topbar-right"><button onclick="document.getElementById('book-modal').style.display='flex'" class="btn-med btn-med-primary btn-med-sm">+ Book Appointment</button></div>
+    </div>
+    <div class="page-body">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-icon blue">📅</div><div class="stat-info"><div class="stat-value">3</div><div class="stat-label">Upcoming</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><div class="stat-value">12</div><div class="stat-label">Completed</div></div></div>
+        <div class="stat-card"><div class="stat-icon teal">👨‍⚕️</div><div class="stat-info"><div class="stat-value">4</div><div class="stat-label">Doctors</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">🏥</div><div class="stat-info"><div class="stat-value">2</div><div class="stat-label">Hospitals</div></div></div>
+      </div>
+      <div class="appt-layout">
+        <!-- Calendar -->
+        <div>
+          <div class="glass-card" style="margin-bottom:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+              <button onclick="prevMonth()" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">‹</button>
+              <span style="font-weight:700;font-size:15px;" id="cal-title">May 2026</span>
+              <button onclick="nextMonth()" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">›</button>
+            </div>
+            <div class="cal-grid" id="cal-grid">
+              <div class="cal-day-hdr">Sun</div><div class="cal-day-hdr">Mon</div><div class="cal-day-hdr">Tue</div>
+              <div class="cal-day-hdr">Wed</div><div class="cal-day-hdr">Thu</div><div class="cal-day-hdr">Fri</div><div class="cal-day-hdr">Sat</div>
+            </div>
+          </div>
+
+          <!-- Upcoming appointments -->
+          <div class="section-header"><h2>📋 Upcoming Appointments</h2></div>
+          <div class="section-divider"></div>
+          <div id="appt-list">
+            <div class="appt-card">
+              <div class="appt-time">10:30<br>AM</div>
+              <div class="appt-info"><h4>Dr. Rajesh Sharma</h4><p>Dermatology · KM Hospital · May 5, 2026</p></div>
+              <div class="status-dot" style="background:#10b981;box-shadow:0 0 6px #10b981;"></div>
+            </div>
+            <div class="appt-card">
+              <div class="appt-time">2:00<br>PM</div>
+              <div class="appt-info"><h4>Dr. Anjali Patel</h4><p>Cardiology · Ruby Hall Clinic · May 12, 2026</p></div>
+              <div class="status-dot" style="background:#4f8ef7;box-shadow:0 0 6px #4f8ef7;"></div>
+            </div>
+            <div class="appt-card">
+              <div class="appt-time">11:00<br>AM</div>
+              <div class="appt-info"><h4>Dr. Suresh Kulkarni</h4><p>General Medicine · KM Hospital · May 18, 2026</p></div>
+              <div class="status-dot" style="background:#f59e0b;box-shadow:0 0 6px #f59e0b;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book slot + Past appointments -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="glass-card">
+            <div style="font-weight:700;font-size:13px;margin-bottom:14px;">⚡ Quick Book</div>
+            <div style="font-size:11px;color:#64748b;margin-bottom:10px;">Available slots — KM Hospital</div>
+            <div style="display:flex;flex-direction:column;gap:6px;" id="slots">
+              <button onclick="bookSlot(this,'9:00 AM')" class="btn-med btn-med-sm" style="width:100%;background:rgba(16,185,129,0.08);color:#10b981;border:1px solid rgba(16,185,129,0.2);">9:00 AM — Dr. Sharma (Derm.)</button>
+              <button onclick="bookSlot(this,'11:30 AM')" class="btn-med btn-med-sm" style="width:100%;background:rgba(16,185,129,0.08);color:#10b981;border:1px solid rgba(16,185,129,0.2);">11:30 AM — Dr. Mehta (Ortho.)</button>
+              <button onclick="bookSlot(this,'3:00 PM')" class="btn-med btn-med-sm" style="width:100%;background:rgba(16,185,129,0.08);color:#10b981;border:1px solid rgba(16,185,129,0.2);">3:00 PM — Dr. Patel (Cardio.)</button>
+              <button onclick="bookSlot(this,'4:30 PM')" class="btn-med btn-med-sm" style="width:100%;background:rgba(16,185,129,0.08);color:#10b981;border:1px solid rgba(16,185,129,0.2);">4:30 PM — Dr. Singh (Neuro.)</button>
+            </div>
+          </div>
+          <div class="glass-card">
+            <div style="font-weight:700;font-size:13px;margin-bottom:14px;">🕐 Past Appointments</div>
+            <div style="font-size:12px;color:#94a3b8;line-height:2;">
+              <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.04);padding-bottom:6px;margin-bottom:6px;">
+                <span>Dr. Sharma · Derm.</span><span style="color:#10b981;">✅ Completed</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.04);padding-bottom:6px;margin-bottom:6px;">
+                <span>Dr. Kulkarni · Gen. Med.</span><span style="color:#10b981;">✅ Completed</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span>Dr. Verma · Ortho.</span><span style="color:#ef4444;">❌ Cancelled</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% include partials/footer %>
+  </div>
+</div>
+
+<!-- Book Modal -->
+<div id="book-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#1e293b;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px;width:400px;max-width:95vw;">
+    <h3 style="margin:0 0 20px;font-size:16px;">📅 Book Appointment</h3>
+    <div style="margin-bottom:12px;"><label class="form-label-med">Hospital</label><select class="form-control-med"><option>KM Hospital</option><option>Ruby Hall Clinic</option><option>Jahangir Hospital</option></select></div>
+    <div style="margin-bottom:12px;"><label class="form-label-med">Department</label><select class="form-control-med"><option>Dermatology</option><option>Cardiology</option><option>General Medicine</option><option>Orthopedics</option></select></div>
+    <div style="margin-bottom:12px;"><label class="form-label-med">Preferred Date</label><input type="date" class="form-control-med"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button onclick="confirmBook()" class="btn-med btn-med-primary" style="flex:1;">Confirm Booking</button>
+      <button onclick="document.getElementById('book-modal').style.display='none'" class="btn-med btn-med-sm" style="flex:0.5;background:rgba(100,116,139,0.1);color:#94a3b8;">Cancel</button>
+    </div>
+    <div id="book-success" style="display:none;margin-top:12px;padding:10px;background:rgba(16,185,129,0.1);border-radius:8px;font-size:12px;color:#10b981;text-align:center;">✅ Appointment booked! Confirmation sent.</div>
+  </div>
+</div>
+
+<script>
+let currentMonth = 4; let currentYear = 2026;
+const apptDays = [5, 12, 18];
+function renderCalendar() {
+  const title = document.getElementById('cal-title');
+  const grid = document.getElementById('cal-grid');
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  title.textContent = `${months[currentMonth]} ${currentYear}`;
+  const hdrs = grid.querySelectorAll('.cal-day-hdr');
+  grid.innerHTML = '';
+  hdrs.forEach(h => grid.appendChild(h.cloneNode(true)));
+  const first = new Date(currentYear, currentMonth, 1).getDay();
+  for (let i=0;i<first;i++){const e=document.createElement('div');grid.appendChild(e);}
+  const days = new Date(currentYear, currentMonth+1, 0).getDate();
+  const today = new Date();
+  for (let d=1;d<=days;d++){
+    const e=document.createElement('div');
+    e.className='cal-day';
+    e.textContent=d;
+    if(d===today.getDate()&&currentMonth===today.getMonth()&&currentYear===today.getFullYear()) e.classList.add('today');
+    if(apptDays.includes(d)&&currentMonth===4) e.classList.add('has-appt');
+    e.onclick=()=>{document.querySelectorAll('.cal-day').forEach(x=>x.classList.remove('selected'));e.classList.add('selected');};
+    grid.appendChild(e);
+  }
+}
+function prevMonth(){currentMonth--;if(currentMonth<0){currentMonth=11;currentYear--;}renderCalendar();}
+function nextMonth(){currentMonth++;if(currentMonth>11){currentMonth=0;currentYear++;}renderCalendar();}
+renderCalendar();
+function bookSlot(btn,time){
+  btn.textContent=`✅ Booked: ${time}`;
+  btn.style.background='rgba(79,142,247,0.1)';btn.style.color='#4f8ef7';btn.style.borderColor='rgba(79,142,247,0.3)';
+  btn.disabled=true;
+}
+function confirmBook(){
+  document.getElementById('book-success').style.display='block';
+  setTimeout(()=>document.getElementById('book-modal').style.display='none',2000);
+}
+</script>
+</body>
+</html>

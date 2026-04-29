@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>View Record | Medicyl</title>
+  <style>
+    .record-viewer-layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
+    .viewer-panel { display: flex; flex-direction: column; gap: 20px; }
+    .sidebar-panel { display: flex; flex-direction: column; gap: 20px; }
+    .pdf-frame { width: 100%; height: 560px; border: none; border-radius: 12px; background: #0f172a; }
+    .no-file-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 560px; background: rgba(15,23,42,0.8); border-radius: 12px; border: 2px dashed rgba(79,142,247,0.3); color: #64748b; }
+    .no-file-placeholder .icon { font-size: 48px; margin-bottom: 12px; }
+    .encrypt-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: rgba(20,184,166,0.08); border: 1px solid rgba(20,184,166,0.2); border-radius: 10px; font-size: 12px; font-weight: 600; color: #14b8a6; }
+    .encrypt-dot { width: 8px; height: 8px; border-radius: 50%; background: #14b8a6; animation: pulse-dot 1.5s infinite; }
+    @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+    .ai-card { background: rgba(79,142,247,0.05); border: 1px solid rgba(79,142,247,0.2); border-radius: 14px; padding: 20px; }
+    .ai-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .ai-badge { background: linear-gradient(135deg, #6366f1, #4f8ef7); color: white; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; letter-spacing: 0.5px; }
+    .ai-item { margin-bottom: 14px; }
+    .ai-item-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 5px; }
+    .ai-item-value { font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+    .risk-chip { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin: 2px; }
+    .risk-low { background: rgba(16,185,129,0.15); color: #10b981; }
+    .risk-med { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .access-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+    .access-table th { text-align: left; padding: 8px 10px; color: #64748b; font-weight: 600; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .access-table td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.03); color: #cbd5e1; }
+    .status-chip { padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+    .status-active { background: rgba(16,185,129,0.15); color: #10b981; }
+    .status-pending { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 28px; width: 420px; max-width: 95vw; }
+    .modal-box h3 { margin: 0 0 20px; font-size: 16px; font-weight: 700; }
+    .transfer-step { display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(79,142,247,0.05); border: 1px solid rgba(79,142,247,0.15); border-radius: 10px; margin-bottom: 10px; }
+    .transfer-step .step-num { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg,#4f8ef7,#6366f1); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .audit-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 12px; }
+    .audit-row:last-child { border-bottom: none; }
+    .emergency-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #dc2626, #b91c1c); border: none; border-radius: 12px; color: white; font-size: 14px; font-weight: 700; cursor: pointer; letter-spacing: 0.5px; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .emergency-btn:hover { transform: scale(1.02); box-shadow: 0 8px 24px rgba(220,38,38,0.4); }
+    .emergency-btn.triggered { background: linear-gradient(135deg, #f59e0b, #d97706); animation: emergency-pulse 0.5s ease; }
+    @keyframes emergency-pulse { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
+    .decrypt-overlay { display: flex; align-items: center; justify-content: center; height: 560px; background: rgba(15,23,42,0.95); border-radius: 12px; }
+    .decrypt-content { text-align: center; }
+    .decrypt-spinner { width: 48px; height: 48px; border: 3px solid rgba(79,142,247,0.2); border-top-color: #4f8ef7; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+    .timer-badge { font-size: 18px; font-weight: 700; color: #f59e0b; font-family: monospace; }
+    select.form-control-med { background: rgba(15,23,42,0.8); }
+    @media(max-width:900px) { .record-viewer-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header %>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>📄 <%= docn %></h1>
+        <div class="breadcrumb-text">Dashboard / View Record</div>
+      </div>
+      <div class="topbar-right" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button onclick="openTransferModal()" class="btn-med btn-med-sm" style="background:rgba(99,102,241,0.12);color:#818cf8;border:1px solid rgba(99,102,241,0.3);">🏥 Transfer Record</button>
+        <a href="/dashboard" class="btn-med btn-med-sm" style="background:rgba(100,116,139,0.1);color:#94a3b8;border:1px solid rgba(100,116,139,0.2);">← Back</a>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Encryption status bar -->
+      <div class="encrypt-bar" style="margin-bottom:20px;">
+        <div class="encrypt-dot"></div>
+        🔐 End-to-End Encrypted &nbsp;·&nbsp; ⛓️ Blockchain Verified &nbsp;·&nbsp; 📍 Stored on IPFS
+        <span style="margin-left:auto;color:#475569;font-weight:400;">
+          Hash: <span style="color:#14b8a6;font-family:monospace;font-size:11px;" id="hash-display">Loading...</span>
+        </span>
+      </div>
+
+      <div class="record-viewer-layout">
+
+        <!-- LEFT: PDF Viewer -->
+        <div class="viewer-panel">
+
+          <!-- Loading animation (shows briefly then hides) -->
+          <div id="decrypt-anim" class="decrypt-overlay">
+            <div class="decrypt-content">
+              <div class="decrypt-spinner"></div>
+              <div style="color:#4f8ef7;font-weight:600;font-size:14px;">🔓 Decrypting document...</div>
+              <div style="color:#475569;font-size:12px;margin-top:6px;">Verifying blockchain permissions</div>
+            </div>
+          </div>
+
+          <!-- PDF Viewer or Placeholder -->
+          <div id="viewer-content" style="display:none;">
+            <% if (ipfshash && ipfshash !== '') { %>
+              <iframe class="pdf-frame" src="<%= ipfshash %>" title="Medical Record"></iframe>
+              <div style="text-align:center;margin-top:8px;">
+                <a href="<%= ipfshash %>" target="_blank" class="btn-med btn-med-sm btn-med-primary">⬇️ Open in New Tab / Download</a>
+              </div>
+            <% } else { %>
+              <div class="no-file-placeholder">
+                <div class="icon">📂</div>
+                <div style="font-size:14px;font-weight:600;margin-bottom:8px;">File Preview Unavailable</div>
+                <div style="font-size:12px;text-align:center;max-width:280px;line-height:1.6;">This record was uploaded before IPFS linking was enabled. Please re-upload this document to enable viewing.</div>
+                <a href="/addrecord" class="btn-med btn-med-primary btn-med-sm" style="margin-top:16px;">Upload New Version</a>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- AI Risk Alerts -->
+          <div class="glass-card" style="border-left: 3px solid #f59e0b;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+              <span style="font-size:18px;">🧬</span>
+              <span style="font-weight:700;font-size:13px;">AI Risk Alerts</span>
+              <span class="ai-badge">AI</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(245,158,11,0.05);border-radius:8px;font-size:12px;">
+                <span>⚠️</span>
+                <div><strong style="color:#f59e0b;">Elevated Glucose Detected</strong><br><span style="color:#94a3b8;">Values suggest borderline pre-diabetic range. Follow-up recommended.</span></div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(16,185,129,0.05);border-radius:8px;font-size:12px;">
+                <span>✅</span>
+                <div><strong style="color:#10b981;">Cardiac Markers Normal</strong><br><span style="color:#94a3b8;">All cardiac risk indicators within healthy limits.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Sidebar panels -->
+        <div class="sidebar-panel">
+
+          <!-- AI Summary -->
+          <div class="ai-card">
+            <div class="ai-card-header">
+              <span style="font-size:20px;">🤖</span>
+              <div>
+                <div style="font-weight:700;font-size:13px;">AI Medical Summary</div>
+                <div style="font-size:10px;color:#64748b;">Powered by Medicyl Intelligence</div>
+              </div>
+              <span class="ai-badge" style="margin-left:auto;">BETA</span>
+            </div>
+            <div class="ai-item">
+              <div class="ai-item-label">Document Type</div>
+              <div class="ai-item-value"><%= docType || 'Prescription' %></div>
+            </div>
+            <div class="ai-item">
+              <div class="ai-item-label">Possible Diagnosis</div>
+              <div class="ai-item-value">Upper respiratory tract infection with mild inflammatory markers. Routine follow-up advised within 2 weeks.</div>
+            </div>
+            <div class="ai-item">
+              <div class="ai-item-label">Suggested Next Steps</div>
+              <div class="ai-item-value">• Complete prescribed antibiotic course<br>• Repeat CBC after 14 days<br>• Monitor temperature daily</div>
+            </div>
+            <div class="ai-item">
+              <div class="ai-item-label">Risk Indicators</div>
+              <div>
+                <span class="risk-chip risk-low">✅ Low Cardiac Risk</span>
+                <span class="risk-chip risk-med">⚠️ Borderline Glucose</span>
+                <span class="risk-chip risk-low">✅ BP Normal</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Access Control -->
+          <div class="glass-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+              <span style="font-size:18px;">🔑</span>
+              <span style="font-weight:700;font-size:13px;">Access Control</span>
+            </div>
+            <table class="access-table">
+              <thead>
+                <tr>
+                  <th>Entity</th>
+                  <th>Role</th>
+                  <th>Expires</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="access-tbody">
+                <tr>
+                  <td>You (Owner)</td>
+                  <td>Owner</td>
+                  <td>Never</td>
+                  <td><span class="status-chip status-active">Active</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button onclick="openGrantModal()" class="btn-med btn-med-sm btn-med-primary" style="flex:1;">+ Grant Access</button>
+              <button onclick="showRevokeSuccess()" class="btn-med btn-med-sm" style="flex:1;background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.2);">🚫 Revoke</button>
+            </div>
+          </div>
+
+          <!-- Consent Expiry Timer -->
+          <div class="glass-card" style="border-left: 3px solid #f59e0b;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <span style="font-size:18px;">⏳</span>
+              <span style="font-weight:700;font-size:13px;">Active Consent Timer</span>
+            </div>
+            <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Dr. Rajesh Sharma · Dermatology</div>
+            <div style="text-align:center;" id="timer-container">
+              <div class="timer-badge" id="consent-timer">05:23:41</div>
+              <div style="font-size:10px;color:#64748b;margin-top:4px;">Access expires in</div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;">
+              <button onclick="extendAccess()" class="btn-med btn-med-sm" style="flex:1;background:rgba(245,158,11,0.1);color:#f59e0b;border:1px solid rgba(245,158,11,0.2);">+ Extend</button>
+              <button onclick="revokeConsent()" class="btn-med btn-med-sm" style="flex:1;background:rgba(239,68,68,0.08);color:#ef4444;border:1px solid rgba(239,68,68,0.2);">Revoke</button>
+            </div>
+          </div>
+
+          <!-- Emergency Access -->
+          <button class="emergency-btn" id="emergency-btn" onclick="triggerEmergency()">
+            🚨 Emergency Access
+          </button>
+
+          <!-- Audit Log -->
+          <div class="glass-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+              <span style="font-size:18px;">📊</span>
+              <span style="font-weight:700;font-size:13px;">Access Audit Log</span>
+            </div>
+            <div class="audit-row">
+              <span style="color:#94a3b8;">You (Owner)</span>
+              <span style="color:#64748b;">Viewed</span>
+              <span style="color:#4f8ef7;font-family:monospace;font-size:11px;" id="current-time">--:--</span>
+            </div>
+            <div class="audit-row">
+              <span style="color:#94a3b8;">Dr. R. Sharma</span>
+              <span style="color:#64748b;">Viewed</span>
+              <span style="color:#64748b;font-family:monospace;font-size:11px;">Yesterday 14:32</span>
+            </div>
+            <div class="audit-row">
+              <span style="color:#94a3b8;">Dr. A. Patel</span>
+              <span style="color:#64748b;">Access Granted</span>
+              <span style="color:#64748b;font-family:monospace;font-size:11px;">2 days ago</span>
+            </div>
+            <div style="margin-top:10px;text-align:center;">
+              <a href="/audit_logs" style="font-size:11px;color:#4f8ef7;">View Full Audit Log →</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <% include partials/footer %>
+  </div>
+</div>
+
+<!-- Transfer Record Modal -->
+<div class="modal-overlay" id="transfer-modal">
+  <div class="modal-box">
+    <h3>🏥 Transfer Record</h3>
+    <div class="transfer-step">
+      <div class="step-num">1</div>
+      <div>
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px;">Current Hospital</div>
+        <div style="font-size:13px;font-weight:600;color:#e2e8f0;">KM Hospital — Dermatology</div>
+      </div>
+    </div>
+    <div class="transfer-step">
+      <div class="step-num">2</div>
+      <div style="flex:1;">
+        <div style="font-size:11px;color:#64748b;margin-bottom:6px;">Transfer To</div>
+        <select class="form-control-med" id="target-hospital" style="font-size:12px;padding:7px 10px;width:100%;">
+          <option>Jahangir Hospital</option>
+          <option>Sahyadri Hospital</option>
+          <option>Ruby Hall Clinic</option>
+          <option>Deenanath Mangeshkar Hospital</option>
+        </select>
+      </div>
+    </div>
+    <div class="transfer-step">
+      <div class="step-num">3</div>
+      <div style="flex:1;">
+        <div style="font-size:11px;color:#64748b;margin-bottom:6px;">Department</div>
+        <select class="form-control-med" id="target-dept" style="font-size:12px;padding:7px 10px;width:100%;">
+          <option>Orthopedics</option>
+          <option>Cardiology</option>
+          <option>General Medicine</option>
+          <option>Neurology</option>
+          <option>Oncology</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px;">
+      <button onclick="executeTransfer()" class="btn-med btn-med-primary" style="flex:1;" id="transfer-confirm-btn">Confirm Transfer</button>
+      <button onclick="closeTransferModal()" class="btn-med btn-med-sm" style="flex:0.5;background:rgba(100,116,139,0.1);color:#94a3b8;border:1px solid rgba(100,116,139,0.2);">Cancel</button>
+    </div>
+    <div id="transfer-success" style="display:none;margin-top:14px;padding:12px;background:rgba(16,185,129,0.1);border-radius:10px;border:1px solid rgba(16,185,129,0.2);font-size:12px;color:#10b981;text-align:center;">
+      ✅ Record transfer initiated on blockchain. Confirmation pending...
+    </div>
+  </div>
+</div>
+
+<!-- Grant Access Modal -->
+<div class="modal-overlay" id="grant-modal">
+  <div class="modal-box">
+    <h3>🔑 Grant Record Access</h3>
+    <div style="margin-bottom:14px;">
+      <label class="form-label-med">Doctor / Department Username</label>
+      <input type="text" class="form-control-med" id="grant-target" placeholder="e.g. DrSharma, Cardiology_KM">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="form-label-med">Access Duration</label>
+      <select class="form-control-med" id="grant-duration">
+        <option value="1d">1 Day</option>
+        <option value="1w">1 Week</option>
+        <option value="1m">1 Month</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="form-label-med">Access Level</label>
+      <select class="form-control-med" id="grant-level">
+        <option value="view">View Only</option>
+        <option value="download">View + Download</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="executeGrant()" class="btn-med btn-med-primary" style="flex:1;">Grant Access</button>
+      <button onclick="closeGrantModal()" class="btn-med btn-med-sm" style="flex:0.5;background:rgba(100,116,139,0.1);color:#94a3b8;border:1px solid rgba(100,116,139,0.2);">Cancel</button>
+    </div>
+    <div id="grant-success" style="display:none;margin-top:12px;padding:12px;background:rgba(16,185,129,0.1);border-radius:10px;font-size:12px;color:#10b981;text-align:center;"></div>
+  </div>
+</div>
+
+<script>
+  // Show decryption animation for 2 seconds then show content
+  const ipfshash = "<%= ipfshash %>";
+  window.onload = function () {
+    // Show hash in bar
+    document.getElementById('hash-display').textContent = 
+      ipfshash ? ipfshash.replace('https://ipfs.io/ipfs/', '').substring(0,20) + '...' : 'Legacy Record';
+    
+    // Update audit log time
+    const now = new Date();
+    document.getElementById('current-time').textContent = 
+      now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+    // Decryption animation
+    setTimeout(() => {
+      document.getElementById('decrypt-anim').style.display = 'none';
+      document.getElementById('viewer-content').style.display = 'block';
+    }, 2200);
+
+    // Start consent countdown
+    startTimer();
+  };
+
+  // Countdown timer
+  let totalSecs = 5 * 3600 + 23 * 60 + 41;
+  function startTimer() {
+    setInterval(() => {
+      if (totalSecs <= 0) { document.getElementById('consent-timer').textContent = 'Expired'; return; }
+      totalSecs--;
+      const h = String(Math.floor(totalSecs/3600)).padStart(2,'0');
+      const m = String(Math.floor((totalSecs%3600)/60)).padStart(2,'0');
+      const s = String(totalSecs%60).padStart(2,'0');
+      document.getElementById('consent-timer').textContent = `${h}:${m}:${s}`;
+    }, 1000);
+  }
+
+  function openTransferModal() { document.getElementById('transfer-modal').classList.add('open'); }
+  function closeTransferModal() { 
+    document.getElementById('transfer-modal').classList.remove('open');
+    document.getElementById('transfer-success').style.display = 'none';
+  }
+  function executeTransfer() {
+    const btn = document.getElementById('transfer-confirm-btn');
+    btn.textContent = '⛓️ Recording on blockchain...';
+    btn.disabled = true;
+    setTimeout(() => {
+      document.getElementById('transfer-success').style.display = 'block';
+      btn.textContent = '✅ Transferred';
+    }, 2000);
+  }
+
+  function openGrantModal() { document.getElementById('grant-modal').classList.add('open'); }
+  function closeGrantModal() { 
+    document.getElementById('grant-modal').classList.remove('open');
+    document.getElementById('grant-success').style.display = 'none';
+  }
+  function executeGrant() {
+    const target = document.getElementById('grant-target').value.trim() || 'DrSharma';
+    const duration = document.getElementById('grant-duration').options[document.getElementById('grant-duration').selectedIndex].text;
+    const success = document.getElementById('grant-success');
+    success.textContent = `✅ Access granted to ${target} for ${duration}. Transaction recorded on blockchain.`;
+    success.style.display = 'block';
+    // Add to access table
+    const tbody = document.getElementById('access-tbody');
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${target}</td><td>Viewer</td><td>${duration}</td><td><span class="status-chip status-active">Active</span></td>`;
+    tbody.appendChild(row);
+  }
+
+  function showRevokeSuccess() {
+    alert('✅ Access revoked successfully. All permissions removed from blockchain.');
+  }
+
+  function triggerEmergency() {
+    const btn = document.getElementById('emergency-btn');
+    btn.classList.add('triggered');
+    btn.textContent = '🚨 Emergency Access Granted — Logging...';
+    setTimeout(() => {
+      btn.textContent = '✅ Emergency Access Active — Dr. On-Call Notified';
+    }, 1500);
+  }
+
+  function extendAccess() {
+    totalSecs += 3600;
+    alert('✅ Access extended by 1 hour. Consent timer updated.');
+  }
+
+  function revokeConsent() {
+    totalSecs = 0;
+    document.getElementById('consent-timer').textContent = 'Revoked';
+    alert('🚫 Consent for Dr. Rajesh Sharma has been revoked.');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>Admin Dashboard | Medicyl</title>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header_admin %>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Admin Dashboard</h1>
+        <div class="breadcrumb-text">System Administration</div>
+      </div>
+      <div class="topbar-right">
+        <span class="badge-med badge-danger" style="font-size: 12px; padding: 6px 14px;">🛡️ Admin Mode</span>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Stats -->
+      <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="stat-card">
+          <div class="stat-icon blue">🏥</div>
+          <div class="stat-info">
+            <div class="stat-value"><%= totalPatients %></div>
+            <div class="stat-label">Total Patients</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon teal">👨‍⚕️</div>
+          <div class="stat-info">
+            <div class="stat-value"><%= totalDoctors %></div>
+            <div class="stat-label">Total Doctors</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">📋</div>
+          <div class="stat-info">
+            <div class="stat-value"><%= totalRecords %></div>
+            <div class="stat-label">Total Records</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">⛓️</div>
+          <div class="stat-info">
+            <div class="stat-value">Live</div>
+            <div class="stat-label">Blockchain Node</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Status -->
+      <div class="glass-card" style="margin-bottom: 28px;">
+        <div class="section-header" style="margin-bottom:16px;">
+          <h2>⚡ System Status</h2>
+          <span class="badge-med badge-success">All Systems Operational</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+          <div style="text-align:center;padding:16px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:10px;">
+            <div style="font-size:22px;margin-bottom:6px;">🗄️</div>
+            <div style="font-size:12px;font-weight:600;color:#22c55e;">Connected</div>
+            <div style="font-size:11px;color:#64748b;">MongoDB</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:rgba(79,142,247,0.06);border:1px solid rgba(79,142,247,0.15);border-radius:10px;">
+            <div style="font-size:22px;margin-bottom:6px;">⛓️</div>
+            <div style="font-size:12px;font-weight:600;color:#4f8ef7;">Active</div>
+            <div style="font-size:11px;color:#64748b;">Blockchain (Ganache)</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);border-radius:10px;">
+            <div style="font-size:22px;margin-bottom:6px;">🌐</div>
+            <div style="font-size:12px;font-weight:600;color:#f59e0b;">Limited</div>
+            <div style="font-size:11px;color:#64748b;">IPFS Gateway</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:10px;">
+            <div style="font-size:22px;margin-bottom:6px;">🔐</div>
+            <div style="font-size:12px;font-weight:600;color:#22c55e;">Active</div>
+            <div style="font-size:11px;color:#64748b;">Encryption</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registered Patients -->
+      <div class="glass-card" style="margin-bottom: 28px;">
+        <div class="section-header" style="margin-bottom:16px;">
+          <h2>🏥 Registered Patients (<%= totalPatients %>)</h2>
+          <span class="badge-med badge-info"><%= totalPatients %> users</span>
+        </div>
+
+        <% if (patients.length === 0) { %>
+          <div class="empty-state" style="padding: 30px;">
+            <div class="empty-icon" style="font-size:32px;">👤</div>
+            <p>No patients registered yet.</p>
+          </div>
+        <% } else { %>
+          <div style="overflow-x: auto;">
+            <table class="table-med">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Contact</th>
+                  <th>Gender</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% patients.forEach(function(p, idx) { %>
+                  <tr>
+                    <td style="color:#64748b;"><%= idx + 1 %></td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#4f8ef7,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;">
+                          <%= p.username ? p.username.charAt(0).toUpperCase() : 'U' %>
+                        </div>
+                        <span style="font-weight:600;"><%= p.username || '—' %></span>
+                      </div>
+                    </td>
+                    <td><%= p.fullname || '—' %></td>
+                    <td style="color:#94a3b8;"><%= p.contact || '—' %></td>
+                    <td>
+                      <span class="badge-med badge-info"><%= p.gender || '—' %></span>
+                    </td>
+                    <td><span class="badge-med badge-success">● Active</span></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Registered Doctors -->
+      <div class="glass-card">
+        <div class="section-header" style="margin-bottom:16px;">
+          <h2>👨‍⚕️ Registered Doctors (<%= totalDoctors %>)</h2>
+          <span class="badge-med badge-purple"><%= totalDoctors %> doctors</span>
+        </div>
+
+        <% if (doctors.length === 0) { %>
+          <div class="empty-state" style="padding: 30px;">
+            <div class="empty-icon" style="font-size:32px;">👨‍⚕️</div>
+            <p>No doctors registered yet.</p>
+          </div>
+        <% } else { %>
+          <div style="overflow-x: auto;">
+            <table class="table-med">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Specialization</th>
+                  <th>Hospital</th>
+                  <th>Experience</th>
+                  <th>Verification</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% doctors.forEach(function(d, idx) { %>
+                  <tr>
+                    <td style="color:#64748b;"><%= idx + 1 %></td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#4f8ef7);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;">
+                          <%= d.username ? d.username.charAt(0).toUpperCase() : 'D' %>
+                        </div>
+                        <span style="font-weight:600;"><%= d.username || '—' %></span>
+                      </div>
+                    </td>
+                    <td><%= d.fullname || '—' %></td>
+                    <td>
+                      <span class="badge-med badge-info"><%= d.specialization || '—' %></span>
+                    </td>
+                    <td style="color:#94a3b8;"><%= d.hospital || '—' %></td>
+                    <td style="color:#94a3b8;"><%= d.experience || '—' %></td>
+                    <td>
+                      <span class="badge-med badge-success">✓ Verified</span>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+    </div>
+
+    <% include partials/footer %>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!-- views/partials/head.ejs -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Bootstrap (kept for grid fallback) -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+
+<!-- Google Fonts: Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Medicyl Design System -->
+<link rel="stylesheet" href="/css/medicyl.css">
+
+<!-- jQuery + Bootstrap JS -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>
+
+<!-- =====================================================
+     CHATBOT WIDGET (appears on all inner pages)
+     ===================================================== -->
+<div id="chatbot-btn" title="MediBot - Ask me anything" onclick="toggleChatbot()">💬</div>
+
+<div id="chatbot-window">
+  <div class="chatbot-header">
+    <div class="bot-avatar">🤖</div>
+    <div class="bot-info">
+      <div class="bot-name">MediBot</div>
+      <div class="bot-status">● Online • Medicyl Assistant</div>
+    </div>
+    <button class="close-chat" onclick="toggleChatbot()">✕</button>
+  </div>
+  <div class="chatbot-messages" id="chatbot-messages">
+    <div class="chat-bubble bot">👋 Hello! I'm MediBot, your Medicyl assistant. How can I help you today?</div>
+    <div class="chat-bubble bot">Try asking me about uploading records, granting access, or how blockchain keeps your data safe.</div>
+  </div>
+  <div class="chatbot-suggestions">
+    <span class="chip" onclick="askBot('How to upload a record?')">Upload record</span>
+    <span class="chip" onclick="askBot('How to grant access?')">Grant access</span>
+    <span class="chip" onclick="askBot('Is my data secure?')">Data security</span>
+    <span class="chip" onclick="askBot('What is blockchain?')">Blockchain</span>
+  </div>
+  <div class="chatbot-input-row">
+    <input type="text" id="chatbot-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChat()">
+    <button onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+// ─── Chatbot Logic ───────────────────────────────────────
+const botResponses = [
+  {
+    keywords: ['upload', 'record', 'add record', 'health record'],
+    reply: '📤 To upload a record: Go to <b>Add Record</b> from the sidebar → Fill in the document name, type, date → Upload your file (image/PDF). The record is stored securely on IPFS and linked via blockchain.'
+  },
+  {
+    keywords: ['grant', 'access', 'doctor access', 'give access'],
+    reply: '✅ To grant a doctor access: Go to <b>My Doctors</b> → Search for the doctor by username → Click <b>Add Doctor</b>. The doctor can then view records you\'ve shared.'
+  },
+  {
+    keywords: ['revoke', 'remove doctor', 'take back'],
+    reply: '🚫 To revoke access: Go to <b>My Doctors</b> page → Find the doctor you want to remove → Click <b>Revoke</b>. The doctor will immediately lose access to your records.'
+  },
+  {
+    keywords: ['secure', 'security', 'safe', 'privacy', 'private'],
+    reply: '🔐 Your data is extremely secure. Medical records are encrypted and stored on IPFS (decentralized storage). Access control is enforced by smart contracts on the blockchain — no single entity can view your data without your permission.'
+  },
+  {
+    keywords: ['blockchain', 'what is', 'how does'],
+    reply: '⛓️ Blockchain is a decentralized, tamper-proof ledger. Medicyl uses Ethereum smart contracts to store access permissions. No one — not even the developers — can modify your record access without your cryptographic approval.'
+  },
+  {
+    keywords: ['ipfs', 'storage', 'stored'],
+    reply: '🌐 IPFS (InterPlanetary File System) is a distributed file storage system. Your files are stored across multiple nodes globally, making them censorship-resistant and always available.'
+  },
+  {
+    keywords: ['doctor', 'find doctor', 'search doctor'],
+    reply: '👨‍⚕️ To find a doctor, go to <b>My Doctors</b> in the sidebar. You can search by the doctor\'s username and view their specialization and hospital information.'
+  },
+  {
+    keywords: ['profile', 'account', 'my info'],
+    reply: '👤 You can view and update your profile by clicking <b>Profile</b> in the sidebar. You can update your health info like height, weight, blood group, and critical information.'
+  },
+  {
+    keywords: ['login', 'sign in', 'password'],
+    reply: '🔑 Login uses your username and password. Passwords are hashed using SHA-256 and stored encrypted on the blockchain — they are never stored in plain text.'
+  },
+  {
+    keywords: ['admin', 'administrator'],
+    reply: '🛡️ The Admin panel is accessible to system administrators. It shows platform statistics, registered patients and doctors. Contact your system admin for admin access.'
+  },
+  {
+    keywords: ['help', 'hi', 'hello', 'hey'],
+    reply: '👋 Hi there! I can help you with: uploading records, granting/revoking doctor access, understanding blockchain & IPFS, or navigating the platform. What do you need?'
+  }
+];
+
+function getBotReply(input) {
+  const lower = input.toLowerCase();
+  for (const item of botResponses) {
+    if (item.keywords.some(kw => lower.includes(kw))) {
+      return item.reply;
+    }
+  }
+  return "🤔 I'm not sure about that. Try asking about <b>uploading records</b>, <b>granting access</b>, or <b>blockchain security</b>. Or type <b>help</b> for a full list!";
+}
+
+function addMessage(text, sender) {
+  const container = document.getElementById('chatbot-messages');
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble ' + sender;
+  bubble.innerHTML = text;
+  container.appendChild(bubble);
+  container.scrollTop = container.scrollHeight;
+}
+
+function askBot(question) {
+  addMessage(question, 'user');
+  setTimeout(() => addMessage(getBotReply(question), 'bot'), 500);
+}
+
+function sendChat() {
+  const input = document.getElementById('chatbot-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addMessage(text, 'user');
+  setTimeout(() => addMessage(getBotReply(text), 'bot'), 500);
+}
+
+function toggleChatbot() {
+  const win = document.getElementById('chatbot-window');
+  if (win.style.display === 'flex') {
+    win.style.display = 'none';
+  } else {
+    win.style.display = 'flex';
+    win.style.flexDirection = 'column';
+  }
+}
+
+// ─── Toast Notification Helper ───────────────────────────
+function showToast(message, type = 'info') {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast-med ' + type;
+  toast.innerHTML = `<span>${icons[type]}</span><span>${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+</script>
