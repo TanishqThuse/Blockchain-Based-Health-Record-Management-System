@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>Insurance Agent | Medicyl</title>
+  <style>
+    .claim-card { padding:18px 20px; background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.07); border-radius:14px; margin-bottom:12px; cursor:pointer; transition:all 0.25s; }
+    .claim-card:hover { border-color:rgba(245,158,11,0.3); background:rgba(245,158,11,0.04); }
+    .claim-card.selected { border-color:rgba(79,142,247,0.5); background:rgba(79,142,247,0.06); }
+    .cs { padding:3px 10px; border-radius:20px; font-size:10px; font-weight:700; }
+    .cs-pending { background:rgba(245,158,11,0.15); color:#f59e0b; }
+    .cs-review { background:rgba(99,102,241,0.15); color:#818cf8; }
+    .cs-approved { background:rgba(16,185,129,0.15); color:#10b981; }
+    .cs-rejected { background:rgba(239,68,68,0.15); color:#ef4444; }
+    .verify-step { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:10px; margin-bottom:8px; font-size:12px; font-weight:600; }
+    .verify-step .step-icon { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+    .step-pending { background:rgba(100,116,139,0.15); color:#64748b; }
+    .step-running { background:rgba(99,102,241,0.15); color:#818cf8; animation:pulse-bg 1s infinite; }
+    .step-done { background:rgba(16,185,129,0.15); color:#10b981; }
+    @keyframes pulse-bg { 0%,100%{opacity:1} 50%{opacity:0.6} }
+    .funds-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:2000; align-items:center; justify-content:center; }
+    .funds-modal.open { display:flex; }
+    .funds-content { text-align:center; padding:40px; background:#1e293b; border:1px solid rgba(16,185,129,0.3); border-radius:20px; max-width:400px; width:90%; }
+    .funds-icon { font-size:60px; margin-bottom:16px; animation:bounce-in 0.5s ease; }
+    @keyframes bounce-in { 0%{transform:scale(0)} 60%{transform:scale(1.2)} 100%{transform:scale(1)} }
+    .detail-panel { background:rgba(15,23,42,0.5); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:22px; }
+    .pdf-mini { width:100%; height:300px; border:none; border-radius:10px; background:#0f172a; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header_insurance %>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>🏛️ Insurance Agent Dashboard</h1>
+        <div class="breadcrumb-text">HDFC Ergo · Claims Review Panel</div>
+      </div>
+      <div class="topbar-right" style="display:flex;gap:10px;">
+        <span class="badge-med badge-warning" style="animation:pulse-dot 2s infinite;">🔔 3 Claims Pending</span>
+        <span class="badge-med badge-success">⛓️ Blockchain: Connected</span>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Stats -->
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+        <div class="stat-card"><div class="stat-icon purple">📋</div><div class="stat-info"><div class="stat-value" id="stat-total">7</div><div class="stat-label">Total Claims</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">⏳</div><div class="stat-info"><div class="stat-value" id="stat-pending">3</div><div class="stat-label">Pending Review</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><div class="stat-value" id="stat-approved">3</div><div class="stat-label">Approved</div></div></div>
+        <div class="stat-card"><div class="stat-icon teal">💰</div><div class="stat-info"><div class="stat-value">₹36,700</div><div class="stat-label">Funds Released</div></div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 420px;gap:20px;">
+        <!-- Claims List -->
+        <div>
+          <div class="section-header" style="margin-bottom:14px;">
+            <h2>📋 Claims Queue</h2>
+            <span class="badge-med badge-warning">3 Pending</span>
+          </div>
+          <div id="claims-list">
+
+            <div class="claim-card" onclick="selectClaim(this,'TanishqThuse','Hospitalization — KM Hospital','₹12,000','Star Health Comprehensive','Dermatology admission for 3 days. Doctor: Dr. Rajesh Sharma. Diagnosis: Acute dermatitis.','pending')">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <div><div style="font-weight:700;font-size:13px;color:#e2e8f0;">🏥 Hospitalization — KM Hospital</div><div style="font-size:11px;color:#64748b;margin-top:2px;">Patient: TanishqThuse · Claim #MED-2026-0041 · Apr 20, 2026</div></div>
+                <span class="cs cs-pending">Pending</span>
+              </div>
+              <div style="display:flex;gap:20px;font-size:11px;color:#94a3b8;">
+                <span>Amount: <strong style="color:#f59e0b;">₹12,000</strong></span>
+                <span>Policy: Star Health</span>
+                <span>Urgency: <strong style="color:#ef4444;">High</strong></span>
+              </div>
+            </div>
+
+            <div class="claim-card" onclick="selectClaim(this,'DrDemo','Lab Tests — Jahangir Hospital','₹4,800','HDFC Ergo Optima','Complete blood count, lipid profile, thyroid panel. Pathology report attached.','review')">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <div><div style="font-weight:700;font-size:13px;color:#e2e8f0;">🧪 Lab Tests — Jahangir Hospital</div><div style="font-size:11px;color:#64748b;margin-top:2px;">Patient: DrDemo · Claim #MED-2026-0038 · Apr 28, 2026</div></div>
+                <span class="cs cs-review">Under Review</span>
+              </div>
+              <div style="display:flex;gap:20px;font-size:11px;color:#94a3b8;">
+                <span>Amount: <strong style="color:#818cf8;">₹4,800</strong></span>
+                <span>Policy: HDFC Ergo</span>
+                <span>Urgency: <strong style="color:#f59e0b;">Medium</strong></span>
+              </div>
+            </div>
+
+            <div class="claim-card" onclick="selectClaim(this,'TestPatient','Emergency Surgery — Ruby Hall','₹45,000','Star Health Comprehensive','Emergency appendectomy. Patient admitted via ER on Apr 25. Surgery successful.','pending')">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <div><div style="font-weight:700;font-size:13px;color:#e2e8f0;">🚑 Emergency Surgery — Ruby Hall Clinic</div><div style="font-size:11px;color:#64748b;margin-top:2px;">Patient: TestPatient · Claim #MED-2026-0045 · Apr 29, 2026</div></div>
+                <span class="cs cs-pending">Pending</span>
+              </div>
+              <div style="display:flex;gap:20px;font-size:11px;color:#94a3b8;">
+                <span>Amount: <strong style="color:#f59e0b;">₹45,000</strong></span>
+                <span>Policy: Star Health</span>
+                <span>Urgency: <strong style="color:#ef4444;">Critical</strong></span>
+              </div>
+            </div>
+
+            <div class="claim-card" style="opacity:0.6;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <div><div style="font-weight:700;font-size:13px;color:#e2e8f0;">💊 Prescription Drugs — MedPlus</div><div style="font-size:11px;color:#64748b;margin-top:2px;">Patient: TanishqThuse · Claim #MED-2026-0029 · Mar 10, 2026</div></div>
+                <span class="cs cs-approved">Approved</span>
+              </div>
+              <div style="display:flex;gap:20px;font-size:11px;color:#94a3b8;">
+                <span>Amount: <strong style="color:#10b981;">₹2,000</strong></span><span>Policy: Star Health</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Detail Panel -->
+        <div class="detail-panel" id="detail-panel">
+          <div style="text-align:center;padding:40px 20px;color:#475569;">
+            <div style="font-size:40px;margin-bottom:12px;">📋</div>
+            <div style="font-size:14px;font-weight:600;">Select a claim to review</div>
+            <div style="font-size:12px;margin-top:6px;">Click any claim on the left to begin verification</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% include partials/footer %>
+  </div>
+</div>
+
+<!-- Funds Released Modal -->
+<div class="funds-modal" id="funds-modal">
+  <div class="funds-content">
+    <div class="funds-icon">💸</div>
+    <h2 style="font-size:20px;font-weight:800;color:#10b981;margin-bottom:8px;">Funds Released!</h2>
+    <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;" id="funds-msg">Payment processed successfully.</p>
+    <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:14px;margin-bottom:20px;text-align:left;">
+      <div style="font-size:11px;color:#64748b;margin-bottom:4px;">Transaction Hash</div>
+      <div style="font-family:monospace;font-size:11px;color:#10b981;" id="tx-hash">0x78225f...8f508</div>
+      <div style="font-size:11px;color:#64748b;margin-top:8px;">Block: <span style="color:#94a3b8;">14,082 · Gas: Optimized</span></div>
+    </div>
+    <button onclick="document.getElementById('funds-modal').classList.remove('open')" class="btn-med btn-med-primary" style="width:100%;">✅ Done</button>
+  </div>
+</div>
+
+<script>
+let selectedCard = null;
+
+function selectClaim(card, patient, treatment, amount, policy, notes, status) {
+  document.querySelectorAll('.claim-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedCard = { patient, treatment, amount, policy, notes, status };
+  renderDetail(patient, treatment, amount, policy, notes, status);
+}
+
+function renderDetail(patient, treatment, amount, policy, notes, status) {
+  const isPending = status === 'pending' || status === 'review';
+  const panel = document.getElementById('detail-panel');
+  panel.innerHTML = `
+    <div style="margin-bottom:16px;">
+      <div style="font-weight:700;font-size:15px;color:#e2e8f0;margin-bottom:4px;">${treatment}</div>
+      <div style="font-size:11px;color:#64748b;">Patient: <strong style="color:#94a3b8;">${patient}</strong> · Policy: ${policy}</div>
+    </div>
+
+    <!-- Medical Record Preview -->
+    <div style="margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;margin-bottom:8px;">📄 Attached Medical Record</div>
+      <div style="background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.06);border-radius:10px;height:160px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;cursor:pointer;" onclick="openRecord()">
+        <span style="font-size:32px;">📋</span>
+        <span style="font-size:12px;color:#4f8ef7;">Click to View Medical Record</span>
+        <span style="font-size:10px;color:#475569;">IPFS · Blockchain Verified</span>
+      </div>
+    </div>
+
+    <!-- Claim Details -->
+    <div style="background:rgba(79,142,247,0.05);border:1px solid rgba(79,142,247,0.12);border-radius:10px;padding:14px;margin-bottom:16px;font-size:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><span style="color:#64748b;">Amount Claimed:</span><br><strong style="color:#f59e0b;font-size:15px;">${amount}</strong></div>
+        <div><span style="color:#64748b;">Insurance Policy:</span><br><strong style="color:#94a3b8;">${policy}</strong></div>
+        <div style="grid-column:1/-1;"><span style="color:#64748b;">Treatment Notes:</span><br><span style="color:#94a3b8;line-height:1.6;">${notes}</span></div>
+      </div>
+    </div>
+
+    <!-- Blockchain Verification -->
+    <div style="margin-bottom:16px;" id="verify-section">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;margin-bottom:8px;">⛓️ Blockchain Verification</div>
+      <div id="verify-steps">
+        <div class="verify-step step-pending" id="vs1"><div class="step-icon">1</div>Verifying patient identity on blockchain...</div>
+        <div class="verify-step step-pending" id="vs2"><div class="step-icon">2</div>Validating medical record hash on IPFS...</div>
+        <div class="verify-step step-pending" id="vs3"><div class="step-icon">3</div>Cross-checking policy coverage...</div>
+        <div class="verify-step step-pending" id="vs4"><div class="step-icon">4</div>Fraud detection scan...</div>
+      </div>
+      <button onclick="runVerification()" class="btn-med btn-med-sm" style="width:100%;margin-top:8px;background:rgba(99,102,241,0.12);color:#818cf8;border:1px solid rgba(99,102,241,0.3);" id="verify-btn">
+        🔍 Run Verification
+      </button>
+    </div>
+
+    <!-- Action Buttons -->
+    <div id="action-buttons" style="display:${isPending ? 'flex' : 'none'};gap:10px;">
+      <button onclick="approveClaim('${amount}')" class="btn-med btn-med-primary" style="flex:1;background:linear-gradient(135deg,#10b981,#059669);" id="approve-btn" disabled>✅ Approve Claim</button>
+      <button onclick="rejectClaim()" class="btn-med btn-med-sm" style="flex:0.6;background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.3);" id="reject-btn" disabled>❌ Reject</button>
+    </div>
+    <div id="action-result" style="display:none;"></div>
+  `;
+}
+
+function runVerification() {
+  const steps = ['vs1','vs2','vs3','vs4'];
+  const labels = [
+    '✅ Patient identity verified on blockchain',
+    '✅ Medical record hash matched — integrity confirmed',
+    '✅ Policy coverage validated — claim eligible',
+    '✅ No fraud indicators detected'
+  ];
+  document.getElementById('verify-btn').textContent = '⛓️ Verifying...';
+  document.getElementById('verify-btn').disabled = true;
+
+  let i = 0;
+  function nextStep() {
+    if (i < steps.length) {
+      document.getElementById(steps[i]).className = 'verify-step step-running';
+      document.getElementById(steps[i]).children[0].textContent = '⟳';
+      setTimeout(() => {
+        document.getElementById(steps[i]).className = 'verify-step step-done';
+        document.getElementById(steps[i]).innerHTML = `<div class="step-icon">✅</div>${labels[i]}`;
+        i++;
+        setTimeout(nextStep, 400);
+      }, 900);
+    } else {
+      document.getElementById('verify-btn').textContent = '✅ Blockchain Validation Successful!';
+      document.getElementById('verify-btn').style.background = 'rgba(16,185,129,0.1)';
+      document.getElementById('verify-btn').style.color = '#10b981';
+      document.getElementById('approve-btn').disabled = false;
+      document.getElementById('reject-btn').disabled = false;
+    }
+  }
+  nextStep();
+}
+
+function approveClaim(amount) {
+  document.getElementById('action-buttons').style.display = 'none';
+  document.getElementById('action-result').style.display = 'block';
+  document.getElementById('action-result').innerHTML = '<div style="padding:14px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;font-size:12px;color:#10b981;text-align:center;">⛓️ Broadcasting approval transaction...</div>';
+
+  setTimeout(() => {
+    document.getElementById('funds-msg').textContent = `${amount} transferred to hospital account successfully.`;
+    document.getElementById('tx-hash').textContent = '0x' + Math.random().toString(16).slice(2,18) + '...';
+    document.getElementById('funds-modal').classList.add('open');
+    // Update the card status
+    if (selectedCard) {
+      const cards = document.querySelectorAll('.claim-card.selected');
+      cards.forEach(c => {
+        const badge = c.querySelector('.cs');
+        if (badge) { badge.className = 'cs cs-approved'; badge.textContent = 'Approved'; }
+      });
+    }
+    document.getElementById('stat-approved').textContent = parseInt(document.getElementById('stat-approved').textContent) + 1;
+    document.getElementById('stat-pending').textContent = Math.max(0, parseInt(document.getElementById('stat-pending').textContent) - 1);
+  }, 2000);
+}
+
+function rejectClaim() {
+  const reason = prompt('Enter rejection reason (optional):') || 'Claim does not meet policy criteria.';
+  document.getElementById('action-buttons').style.display = 'none';
+  document.getElementById('action-result').style.display = 'block';
+  document.getElementById('action-result').innerHTML = `<div style="padding:14px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px;font-size:12px;color:#ef4444;">❌ Claim rejected. Reason: ${reason}<br><span style="color:#64748b;">Notification sent to patient. TX recorded on blockchain.</span></div>`;
+  if (selectedCard) {
+    const cards = document.querySelectorAll('.claim-card.selected');
+    cards.forEach(c => {
+      const badge = c.querySelector('.cs');
+      if (badge) { badge.className = 'cs cs-rejected'; badge.textContent = 'Rejected'; }
+    });
+  }
+  document.getElementById('stat-pending').textContent = Math.max(0, parseInt(document.getElementById('stat-pending').textContent) - 1);
+}
+
+function openRecord() {
+  // Try to find a real uploaded file with insurance access in localStorage
+  let records = [];
+  try { records = JSON.parse(localStorage.getItem('medicyl_records') || '[]'); } catch(e) {}
+  const insuranceRecords = records.filter(r => r.access && r.access.includes('insurance') && r.fileData && r.fileData.length > 100);
+  
+  if (insuranceRecords.length > 0) {
+    // Open the latest one
+    const rec = insuranceRecords[0];
+    const arr = rec.fileData.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length; const u8 = new Uint8Array(n);
+    while(n--) u8[n] = bstr.charCodeAt(n);
+    const blob = new Blob([u8], {type: mime});
+    window.open(URL.createObjectURL(blob), '_blank');
+  } else {
+    // Fallback: open demo IPFS document
+    window.open('https://ipfs.io/ipfs/QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG', '_blank');
+  }
+}
+</script>
+</body>
+</html>

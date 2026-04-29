@@ -163,4 +163,30 @@ app.get('/hospital_map', (req,res) => res.render('hospital_map'));
 app.get('/ai_assistant', (req,res) => res.render('ai_assistant'));
 app.get('/appointments', (req,res) => res.render('appointments'));
 app.get('/insurance', (req,res) => res.render('insurance'));
-app.get('/audit_logs', (req,res) => res.render('audit_logs'));
+app.get('/audit_logs', (req,res) => res.render('audit_logs'));
+app.get('/insurance_agent', (req,res) => res.render('insurance_agent'));
+app.get('/doctor_demo', (req,res) => res.render('doctor_demo'));
+
+// ======================================================
+// DEMO LOGIN BYPASS — Instant role-based login (no blockchain)
+// ======================================================
+app.get('/demo-login/:role', (req, res) => {
+    const role = req.params.role;
+    if (role === 'patient') {
+        req.session.username = 'TanishqThuse';
+        req.session.usertype = 'patient';
+        req.session.secretKey = 'demo-key';
+        return res.redirect('/dashboard');
+    } else if (role === 'doctor') {
+        req.session.username = 'DrRajeshSharma';
+        req.session.usertype = 'doctor';
+        req.session.secretKey = 'demo-key';
+        return res.redirect('/doctor_demo');
+    } else if (role === 'insurance') {
+        req.session.username = 'HDFCAgent';
+        req.session.usertype = 'insurance';
+        req.session.secretKey = 'demo-key';
+        return res.redirect('/insurance_agent');
+    }
+    res.redirect('/');
+});

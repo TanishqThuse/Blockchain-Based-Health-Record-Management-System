@@ -3,118 +3,249 @@
 <head>
   <% include partials/head %>
   <title>Dashboard | Medicyl</title>
+  <style>
+    .record-card { background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.07); border-radius:14px; overflow:hidden; transition:all 0.25s; }
+    .record-card:hover { border-color:rgba(79,142,247,0.3); transform:translateY(-2px); }
+    .record-card-header { padding:12px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.05); }
+    .record-card-body { padding:14px 16px; }
+    .record-card-footer { padding:10px 16px; background:rgba(0,0,0,0.15); display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#475569; }
+    .records-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+    .tab-btn { padding:8px 16px; border:1px solid rgba(255,255,255,0.08); border-radius:8px; background:transparent; color:#64748b; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+    .tab-btn.active { background:rgba(79,142,247,0.15); color:#4f8ef7; border-color:rgba(79,142,247,0.3); }
+    .local-badge { font-size:9px; padding:2px 6px; background:rgba(16,185,129,0.15); color:#10b981; border-radius:10px; font-weight:700; }
+    .no-file-note { font-size:11px; color:#475569; font-style:italic; }
+    .file-viewer-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2000; }
+    .file-viewer-modal.open { display:flex; align-items:center; justify-content:center; }
+    .viewer-box { width:90vw; height:90vh; background:#0f172a; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+    .viewer-topbar { padding:12px 20px; background:rgba(15,23,42,0.9); border-bottom:1px solid rgba(255,255,255,0.07); display:flex; align-items:center; justify-content:space-between; }
+    .viewer-iframe { flex:1; border:none; width:100%; }
+  </style>
 </head>
 <body>
 <div class="app-layout">
   <% include partials/header %>
-
   <div class="main-content">
     <div class="topbar">
       <div class="topbar-left">
         <h1>My Health Records</h1>
         <div class="breadcrumb-text">Home / Dashboard</div>
       </div>
-      <div class="topbar-right">
-        <a href="/addrecord" class="btn-med btn-med-primary btn-med-sm">
-          ➕ Add Record
-        </a>
+      <div class="topbar-right" style="display:flex;gap:10px;">
+        <a href="/addrecord" class="btn-med btn-med-primary btn-med-sm">➕ Add Record</a>
       </div>
     </div>
 
     <div class="page-body">
-      <!-- Stats Row -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-icon blue">📋</div>
-          <div class="stat-info">
-            <div class="stat-value"><%= DocList.length %></div>
-            <div class="stat-label">Total Records</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon teal">👨‍⚕️</div>
-          <div class="stat-info">
-            <div class="stat-value">—</div>
-            <div class="stat-label">Doctors with Access</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon purple">⛓️</div>
-          <div class="stat-info">
-            <div class="stat-value">Active</div>
-            <div class="stat-label">Blockchain Status</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon green">🔐</div>
-          <div class="stat-info">
-            <div class="stat-value">Encrypted</div>
-            <div class="stat-label">Data Security</div>
-          </div>
-        </div>
+      <!-- Stats -->
+      <div class="stats-grid" style="margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><div class="stat-value" id="stat-total">0</div><div class="stat-label">Total Records</div></div></div>
+        <div class="stat-card"><div class="stat-icon teal">👨‍⚕️</div><div class="stat-info"><div class="stat-value" id="stat-doctors">—</div><div class="stat-label">Doctors with Access</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">⛓️</div><div class="stat-info"><div class="stat-value">Active</div><div class="stat-label">Blockchain Status</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">🔐</div><div class="stat-info"><div class="stat-value">Encrypted</div><div class="stat-label">Data Security</div></div></div>
       </div>
 
-      <!-- Records Section -->
-      <div class="section-header">
-        <h2>📂 Your Medical Records</h2>
-        <span class="badge-med badge-info"><%= DocList.length %> Records</span>
+      <!-- Tabs -->
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+        <button class="tab-btn active" onclick="filterRecords('all',this)">All Records</button>
+        <button class="tab-btn" onclick="filterRecords('Prescription',this)">Prescriptions</button>
+        <button class="tab-btn" onclick="filterRecords('Blood Test',this)">Lab Reports</button>
+        <button class="tab-btn" onclick="filterRecords('X-Ray',this)">Scans</button>
       </div>
-      <div class="section-divider"></div>
 
-      <% if (DocList.length === 0) { %>
-        <div class="empty-state">
-          <div class="empty-icon">📂</div>
-          <h3>No Records Yet</h3>
-          <p>Upload your first health document to get started.</p>
-          <a href="/addrecord" class="btn-med btn-med-primary">Upload Your First Record</a>
+      <!-- Server Records (from DB) -->
+      <% if (DocList && DocList.length > 0) { %>
+        <div class="section-header" style="margin-bottom:12px;">
+          <h2>📂 Blockchain Records</h2>
+          <span class="badge-med badge-info"><%= DocList.length %> Records</span>
         </div>
-      <% } else { %>
-        <div class="records-grid">
+        <div class="records-grid" id="server-records">
           <% for(var i = 0; i < DocList.length; i++) { %>
-            <div class="record-card">
+            <div class="record-card" data-type="<%= DocList[i].type %>">
               <div class="record-card-header">
-                <span class="badge-med
-                  <%= DocList[i].type === 'Blood Test' ? 'badge-danger' :
-                     DocList[i].type === 'X-Ray' ? 'badge-purple' :
-                     DocList[i].type === 'MRI' ? 'badge-info' :
-                     DocList[i].type === 'Prescription' ? 'badge-success' : 'badge-warning' %>">
+                <span class="badge-med <%= DocList[i].type === 'Blood Test' ? 'badge-danger' : DocList[i].type === 'X-Ray' ? 'badge-purple' : DocList[i].type === 'MRI' ? 'badge-info' : DocList[i].type === 'Prescription' ? 'badge-success' : 'badge-warning' %>">
                   <%= DocList[i].type %>
                 </span>
                 <form method="POST" style="margin:0;">
                   <input type="hidden" name="docn" value="<%= DocList[i].name %>">
-                  <button type="submit" class="btn-med btn-med-sm" style="background:rgba(79,142,247,0.1);color:#4f8ef7;border:none;cursor:pointer;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;">
-                    👁 View
-                  </button>
+                  <% if (DocList[i].ipfsHash) { %>
+                    <button type="submit" class="btn-med btn-med-sm" style="background:rgba(79,142,247,0.1);color:#4f8ef7;border:none;cursor:pointer;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;">👁 View</button>
+                  <% } else { %>
+                    <span class="no-file-note">No file stored</span>
+                  <% } %>
                 </form>
               </div>
               <div class="record-card-body">
-                <h5><%= DocList[i].name %></h5>
-                <p><%= DocList[i].description || 'No description provided.' %></p>
+                <h5 style="margin:0 0 4px;font-size:13px;font-weight:700;color:#e2e8f0;"><%= DocList[i].name %></h5>
+                <p style="margin:0;font-size:12px;color:#64748b;"><%= DocList[i].description || 'No description.' %></p>
               </div>
               <div class="record-card-footer">
                 <span>🗓 <%= DocList[i].date %></span>
-                <span style="color:#64748b;">🔗 IPFS</span>
+                <span><%= DocList[i].ipfsHash ? '✅ IPFS Stored' : '⚠️ Re-upload needed' %></span>
               </div>
             </div>
           <% } %>
         </div>
+        <div style="margin:24px 0 8px;"></div>
       <% } %>
-    </div>
 
+      <!-- localStorage Records (live, with file data) -->
+      <div class="section-header" style="margin-bottom:12px;">
+        <h2>📁 My Uploaded Records</h2>
+        <span class="local-badge">LOCAL VAULT</span>
+        <span class="badge-med badge-info" id="local-count-badge">0 Records</span>
+      </div>
+      <div class="section-divider"></div>
+
+      <div id="local-records-grid" class="records-grid" style="margin-top:12px;">
+        <!-- Filled by JS -->
+      </div>
+      <div id="local-empty" class="empty-state" style="display:none;">
+        <div class="empty-icon">📂</div>
+        <h3>No Records Uploaded Yet</h3>
+        <p>Upload your first health document to get started.</p>
+        <a href="/addrecord" class="btn-med btn-med-primary">Upload Your First Record</a>
+      </div>
+    </div>
     <% include partials/footer %>
   </div>
 </div>
 
+<!-- File Viewer Modal -->
+<div class="file-viewer-modal" id="file-viewer">
+  <div class="viewer-box">
+    <div class="viewer-topbar">
+      <div>
+        <span style="font-weight:700;font-size:14px;" id="viewer-title">Document</span>
+        <span class="local-badge" style="margin-left:8px;">SECURE VIEW</span>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button id="viewer-download-btn" class="btn-med btn-med-sm btn-med-primary" style="font-size:11px;">⬇️ Download</button>
+        <button onclick="closeViewer()" class="btn-med btn-med-sm" style="background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.2);">✕ Close</button>
+      </div>
+    </div>
+    <iframe id="viewer-iframe" class="viewer-iframe"></iframe>
+  </div>
+</div>
+
 <script>
-// Set sidebar username from session if available
-// Since this is server-side EJS, we use a placeholder you can wire up
-document.addEventListener('DOMContentLoaded', function () {
-  // Highlight active nav item
-  const links = document.querySelectorAll('.sidebar-nav a');
-  links.forEach(l => {
-    if (l.getAttribute('href') === '/dashboard') l.classList.add('active');
+let currentFilter = 'all';
+
+function getLocalRecords() {
+  try { return JSON.parse(localStorage.getItem('medicyl_records') || '[]'); }
+  catch(e) { return []; }
+}
+
+function renderLocalRecords(filter) {
+  const records = getLocalRecords();
+  const filtered = filter === 'all' ? records : records.filter(r => r.type === filter);
+  const grid = document.getElementById('local-records-grid');
+  const empty = document.getElementById('local-empty');
+  const countBadge = document.getElementById('local-count-badge');
+  const totalStat = document.getElementById('stat-total');
+
+  // Update stats
+  const all = getLocalRecords();
+  totalStat.textContent = all.length + <%= DocList ? DocList.length : 0 %>;
+  const doctorCount = all.filter(r => r.access && r.access.includes('doctor')).length;
+  document.getElementById('stat-doctors').textContent = doctorCount > 0 ? doctorCount + ' docs' : '—';
+
+  countBadge.textContent = `${filtered.length} Records`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const typeColor = { 'Prescription':'badge-success','Blood Test':'badge-danger','X-Ray':'badge-purple','MRI':'badge-info' };
+
+  grid.innerHTML = filtered.map(r => {
+    const badgeClass = typeColor[r.type] || 'badge-warning';
+    const hasFile = r.fileData && r.fileData.length > 50;
+    const accessBadges = (r.access || []).map(a => 
+      `<span style="font-size:9px;padding:2px 7px;border-radius:10px;background:rgba(79,142,247,0.12);color:#4f8ef7;font-weight:700;">${a === 'doctor' ? '👨‍⚕️ Doctor' : '🏛️ Insurance'}</span>`
+    ).join(' ');
+
+    return `
+    <div class="record-card" data-type="${r.type}">
+      <div class="record-card-header">
+        <span class="badge-med ${badgeClass}">${r.type}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="local-badge">LOCAL</span>
+          ${hasFile ? `<button onclick="viewLocalRecord('${r.id}')" class="btn-med btn-med-sm" style="background:rgba(79,142,247,0.1);color:#4f8ef7;border:none;cursor:pointer;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;">👁 View</button>` : '<span class="no-file-note">No file</span>'}
+        </div>
+      </div>
+      <div class="record-card-body">
+        <h5 style="margin:0 0 4px;font-size:13px;font-weight:700;color:#e2e8f0;">${r.name}</h5>
+        <p style="margin:0 0 8px;font-size:12px;color:#64748b;">${r.description || 'No description.'}</p>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">${accessBadges}</div>
+      </div>
+      <div class="record-card-footer">
+        <span>🗓 ${r.date}</span>
+        <span style="color:#10b981;">✅ Vault Stored</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function viewLocalRecord(id) {
+  const records = getLocalRecords();
+  const rec = records.find(r => r.id === id);
+  if (!rec || !rec.fileData) { alert('File data not found. Please re-upload.'); return; }
+  
+  // Set viewer title
+  document.getElementById('viewer-title').textContent = rec.name;
+  
+  // Create blob URL and load in iframe
+  const iframe = document.getElementById('viewer-iframe');
+  
+  // Convert base64 data URL to blob
+  const arr = rec.fileData.split(',');
+  const mime = arr[0].match(/:(.*?);/)[1];
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while(n--) u8arr[n] = bstr.charCodeAt(n);
+  const blob = new Blob([u8arr], {type: mime});
+  const blobUrl = URL.createObjectURL(blob);
+  
+  iframe.src = blobUrl;
+  
+  // Set download button
+  document.getElementById('viewer-download-btn').onclick = () => {
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = rec.fileName || 'document';
+    a.click();
+  };
+  
+  document.getElementById('file-viewer').classList.add('open');
+}
+
+function closeViewer() {
+  document.getElementById('file-viewer').classList.remove('open');
+  document.getElementById('viewer-iframe').src = '';
+}
+
+function filterRecords(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLocalRecords(type);
+  // Also filter server records
+  document.querySelectorAll('#server-records .record-card').forEach(card => {
+    card.style.display = (type === 'all' || card.dataset.type === type) ? 'block' : 'none';
   });
+}
+
+// Close viewer on backdrop click
+document.getElementById('file-viewer').addEventListener('click', function(e) {
+  if (e.target === this) closeViewer();
 });
+
+// Initial render
+renderLocalRecords('all');
 </script>
 </body>
 </html>

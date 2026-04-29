@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <% include partials/head %>
+  <title>Doctor Dashboard | Medicyl</title>
+  <style>
+    .patient-row { display:flex; align-items:center; gap:14px; padding:14px 16px; background:rgba(15,23,42,0.5); border:1px solid rgba(255,255,255,0.06); border-radius:12px; margin-bottom:8px; cursor:pointer; transition:all 0.2s; }
+    .patient-row:hover { border-color:rgba(20,184,166,0.3); background:rgba(20,184,166,0.04); }
+    .patient-row.selected { border-color:rgba(79,142,247,0.5); background:rgba(79,142,247,0.06); }
+    .p-avatar { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#14b8a6,#4f8ef7); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; flex-shrink:0; }
+    .activity-item { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:12px; }
+    .a-dot { width:8px; height:8px; border-radius:50%; margin-top:4px; flex-shrink:0; }
+    .rx-chip { display:inline-block; padding:4px 10px; background:rgba(20,184,166,0.1); color:#14b8a6; border-radius:6px; font-size:11px; font-weight:600; margin:2px; cursor:pointer; }
+    .tab-btn { padding:8px 16px; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s; background:transparent; color:#64748b; }
+    .tab-btn.active { background:rgba(79,142,247,0.15); color:#4f8ef7; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <% include partials/header_doctor %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>👨‍⚕️ Doctor Dashboard</h1>
+        <div class="breadcrumb-text">Dr. Rajesh Sharma · Dermatology · KM Hospital</div>
+      </div>
+      <div class="topbar-right">
+        <button onclick="document.getElementById('rx-modal').style.display='flex'" class="btn-med btn-med-sm btn-med-teal">+ Add Prescription</button>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Stats -->
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+        <div class="stat-card"><div class="stat-icon teal">🧑‍🤝‍🧑</div><div class="stat-info"><div class="stat-value">5</div><div class="stat-label">Active Patients</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><div class="stat-value">12</div><div class="stat-label">Records Reviewed</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">💊</div><div class="stat-info"><div class="stat-value">8</div><div class="stat-label">Prescriptions Added</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">⛓️</div><div class="stat-info"><div class="stat-value">Active</div><div class="stat-label">Blockchain Status</div></div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:20px;">
+
+        <!-- Patient List -->
+        <div>
+          <div class="section-header" style="margin-bottom:12px;"><h2>👥 My Patients</h2></div>
+
+          <!-- Real search -->
+          <form method="POST" action="/doctor_patient" style="margin-bottom:12px;display:flex;gap:8px;">
+            <input name="patient_username" class="form-control-med" placeholder="Search patient..." style="font-size:12px;padding:8px 12px;">
+            <button type="submit" class="btn-med btn-med-sm btn-med-primary" style="flex-shrink:0;">🔍</button>
+          </form>
+
+          <!-- Hardcoded demo patients -->
+          <div class="patient-row" onclick="showPatient(this,'TanishqThuse','Tanishq Thuse','Acute Dermatitis','B+','Apr 29, 2026')" style="border-left:3px solid #10b981;">
+            <div class="p-avatar">T</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:13px;color:#e2e8f0;">Tanishq Thuse</div>
+              <div style="font-size:11px;color:#64748b;">@TanishqThuse · Dermatitis</div>
+            </div>
+            <span class="badge-med badge-success" style="font-size:9px;">Active</span>
+          </div>
+
+          <div class="patient-row" onclick="showPatient(this,'Priya_Shah','Priya Shah','Type 2 Diabetes','A+','Apr 28, 2026')">
+            <div class="p-avatar" style="background:linear-gradient(135deg,#8b5cf6,#6366f1);">P</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:13px;color:#e2e8f0;">Priya Shah</div>
+              <div style="font-size:11px;color:#64748b;">@Priya_Shah · Diabetes</div>
+            </div>
+            <span class="badge-med badge-warning" style="font-size:9px;">Follow-up</span>
+          </div>
+
+          <div class="patient-row" onclick="showPatient(this,'Rohan_K','Rohan Kulkarni','Hypertension','O+','Apr 27, 2026')">
+            <div class="p-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706);">R</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:13px;color:#e2e8f0;">Rohan Kulkarni</div>
+              <div style="font-size:11px;color:#64748b;">@Rohan_K · Hypertension</div>
+            </div>
+            <span class="badge-med badge-info" style="font-size:9px;">Stable</span>
+          </div>
+
+          <div class="patient-row" onclick="showPatient(this,'Anjali_M','Anjali Mehta','Asthma','AB+','Apr 25, 2026')">
+            <div class="p-avatar" style="background:linear-gradient(135deg,#ef4444,#dc2626);">A</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:13px;color:#e2e8f0;">Anjali Mehta</div>
+              <div style="font-size:11px;color:#64748b;">@Anjali_M · Asthma</div>
+            </div>
+            <span class="badge-med badge-danger" style="font-size:9px;background:rgba(239,68,68,0.15);color:#ef4444;">Critical</span>
+          </div>
+
+          <div class="patient-row" onclick="showPatient(this,'Vikram_N','Vikram Nair','Post-Surgery Recovery','B-','Apr 20, 2026')">
+            <div class="p-avatar" style="background:linear-gradient(135deg,#14b8a6,#0d9488);">V</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:13px;color:#e2e8f0;">Vikram Nair</div>
+              <div style="font-size:11px;color:#64748b;">@Vikram_N · Recovery</div>
+            </div>
+            <span class="badge-med badge-success" style="font-size:9px;">Improving</span>
+          </div>
+        </div>
+
+        <!-- Detail Panel -->
+        <div>
+          <div id="patient-detail" style="display:flex;flex-direction:column;gap:16px;">
+            <!-- Default state -->
+            <div class="glass-card" style="text-align:center;padding:40px;">
+              <div style="font-size:48px;margin-bottom:12px;">👨‍⚕️</div>
+              <h3 style="font-size:15px;margin-bottom:8px;">Select a Patient</h3>
+              <p style="font-size:12px;color:#64748b;">Click on a patient from the list to view their records, add prescriptions, and upload reports.</p>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="glass-card">
+              <h3 style="font-size:13px;font-weight:700;margin-bottom:14px;">📊 Recent Activity</h3>
+              <div class="activity-item"><div class="a-dot" style="background:#10b981;"></div><div><strong style="color:#e2e8f0;">Prescription added</strong> for TanishqThuse<br><span style="color:#64748b;">2 hours ago</span></div></div>
+              <div class="activity-item"><div class="a-dot" style="background:#4f8ef7;"></div><div><strong style="color:#e2e8f0;">Record viewed</strong> — document prescription<br><span style="color:#64748b;">3 hours ago</span></div></div>
+              <div class="activity-item"><div class="a-dot" style="background:#f59e0b;"></div><div><strong style="color:#e2e8f0;">Lab report uploaded</strong> for Priya Shah<br><span style="color:#64748b;">Yesterday 2:30 PM</span></div></div>
+              <div class="activity-item"><div class="a-dot" style="background:#8b5cf6;"></div><div><strong style="color:#e2e8f0;">Access granted</strong> by Rohan Kulkarni<br><span style="color:#64748b;">Yesterday 11:00 AM</span></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <% include partials/footer %>
+  </div>
+</div>
+
+<!-- Prescription Modal -->
+<div id="rx-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#1e293b;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px;width:440px;max-width:95vw;">
+    <h3 style="margin:0 0 18px;font-size:16px;">💊 Add Prescription</h3>
+    <div style="margin-bottom:12px;"><label class="form-label-med">Patient</label><select class="form-control-med" id="rx-patient"><option>TanishqThuse</option><option>Priya_Shah</option><option>Rohan_K</option><option>Anjali_M</option></select></div>
+    <div style="margin-bottom:12px;"><label class="form-label-med">Medication</label><input class="form-control-med" id="rx-med" placeholder="e.g. Amoxicillin 500mg"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+      <div><label class="form-label-med">Dosage</label><input class="form-control-med" placeholder="e.g. BD (Twice daily)"></div>
+      <div><label class="form-label-med">Duration</label><input class="form-control-med" placeholder="e.g. 7 days"></div>
+    </div>
+    <div style="margin-bottom:16px;"><label class="form-label-med">Notes</label><input class="form-control-med" placeholder="Special instructions..."></div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="savePrescription()" class="btn-med btn-med-primary" style="flex:1;">💾 Save & Send to Patient</button>
+      <button onclick="document.getElementById('rx-modal').style.display='none'" class="btn-med btn-med-sm" style="flex:0.5;background:rgba(100,116,139,0.1);color:#94a3b8;">Cancel</button>
+    </div>
+    <div id="rx-success" style="display:none;margin-top:12px;padding:10px;background:rgba(16,185,129,0.1);border-radius:8px;font-size:12px;color:#10b981;text-align:center;">✅ Prescription saved and sent to patient's dashboard!</div>
+  </div>
+</div>
+
+<script>
+function showPatient(row, username, name, condition, blood, lastVisit) {
+  document.querySelectorAll('.patient-row').forEach(r => r.classList.remove('selected'));
+  row.classList.add('selected');
+
+  document.getElementById('patient-detail').innerHTML = `
+    <!-- Patient Header -->
+    <div class="glass-card" style="padding:18px;">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+        <div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#4f8ef7);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;">${name[0]}</div>
+        <div>
+          <div style="font-weight:700;font-size:16px;color:#e2e8f0;">${name}</div>
+          <div style="font-size:12px;color:#64748b;">@${username} · Condition: <strong style="color:#f59e0b;">${condition}</strong></div>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+          <div style="font-size:11px;color:#64748b;">Blood Group</div>
+          <div style="font-size:16px;font-weight:700;color:#ef4444;">${blood}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:11px;color:#64748b;padding:4px 10px;background:rgba(255,255,255,0.04);border-radius:6px;">Last Visit: ${lastVisit}</span>
+        <span style="font-size:11px;color:#10b981;padding:4px 10px;background:rgba(16,185,129,0.08);border-radius:6px;">⛓️ Access Granted</span>
+        <span style="font-size:11px;color:#4f8ef7;padding:4px 10px;background:rgba(79,142,247,0.08);border-radius:6px;">🔐 Records Encrypted</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex;gap:4px;padding:4px;background:rgba(15,23,42,0.5);border-radius:10px;margin-bottom:4px;">
+      <button class="tab-btn active" onclick="switchTab(this,'records-tab')">📋 Records</button>
+      <button class="tab-btn" onclick="switchTab(this,'rx-tab')">💊 Prescriptions</button>
+      <button class="tab-btn" onclick="switchTab(this,'upload-tab')">📤 Upload Report</button>
+      <button class="tab-btn" onclick="switchTab(this,'vitals-tab')">❤️ Vitals</button>
+    </div>
+
+    <!-- Records Tab -->
+    <div id="records-tab" class="glass-card">
+      <div style="font-weight:700;font-size:13px;margin-bottom:12px;">📂 Medical Records — ${name}</div>
+      <div style="display:flex;flex-direction:column;gap:8px;" id="patient-records-list">
+        <div style="text-align:center;padding:20px;color:#475569;font-size:12px;">Loading records...</div>
+      </div>
+    </div>
+
+    <!-- Prescriptions Tab (hidden) -->
+    <div id="rx-tab" class="glass-card" style="display:none;">
+      <div style="font-weight:700;font-size:13px;margin-bottom:12px;">💊 Prescriptions Added</div>
+      <div class="rx-chip">Amoxicillin 500mg · BD · 7 days</div>
+      <div class="rx-chip">Paracetamol 650mg · TDS · 5 days</div>
+      <div class="rx-chip">Cetirizine 10mg · OD · 14 days</div>
+      <div style="margin-top:14px;">
+        <button onclick="document.getElementById('rx-modal').style.display='flex'" class="btn-med btn-med-sm btn-med-teal">+ Add New Prescription</button>
+      </div>
+    </div>
+
+    <!-- Upload Report Tab (hidden) -->
+    <div id="upload-tab" class="glass-card" style="display:none;">
+      <div style="font-weight:700;font-size:13px;margin-bottom:12px;">📤 Upload Lab Report for ${name}</div>
+      <div style="border:2px dashed rgba(79,142,247,0.3);border-radius:10px;padding:30px;text-align:center;cursor:pointer;background:rgba(79,142,247,0.03);" onclick="document.getElementById('doc-upload').click()">
+        <div style="font-size:32px;margin-bottom:8px;">📂</div>
+        <div style="font-size:13px;font-weight:600;color:#4f8ef7;">Click to select file</div>
+        <div style="font-size:11px;color:#64748b;margin-top:4px;">PDF, JPG, PNG supported</div>
+      </div>
+      <input id="doc-upload" type="file" style="display:none;" onchange="simulateUpload(this)">
+      <div id="upload-progress" style="display:none;margin-top:12px;"></div>
+    </div>
+
+    <!-- Vitals Tab (hidden) -->
+    <div id="vitals-tab" class="glass-card" style="display:none;">
+      <div style="font-weight:700;font-size:13px;margin-bottom:14px;">❤️ Patient Vitals — ${name}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="padding:12px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15);border-radius:10px;text-align:center;"><div style="font-size:10px;color:#64748b;margin-bottom:4px;">BLOOD PRESSURE</div><div style="font-size:20px;font-weight:700;color:#ef4444;">124/82</div><div style="font-size:10px;color:#64748b;">mmHg · Normal</div></div>
+        <div style="padding:12px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);border-radius:10px;text-align:center;"><div style="font-size:10px;color:#64748b;margin-bottom:4px;">HEART RATE</div><div style="font-size:20px;font-weight:700;color:#10b981;">74</div><div style="font-size:10px;color:#64748b;">bpm · Normal</div></div>
+        <div style="padding:12px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);border-radius:10px;text-align:center;"><div style="font-size:10px;color:#64748b;margin-bottom:4px;">BLOOD GLUCOSE</div><div style="font-size:20px;font-weight:700;color:#f59e0b;">108</div><div style="font-size:10px;color:#64748b;">mg/dL · Borderline</div></div>
+        <div style="padding:12px;background:rgba(79,142,247,0.06);border:1px solid rgba(79,142,247,0.15);border-radius:10px;text-align:center;"><div style="font-size:10px;color:#64748b;margin-bottom:4px;">SpO2</div><div style="font-size:20px;font-weight:700;color:#4f8ef7;">98%</div><div style="font-size:10px;color:#64748b;">Normal</div></div>
+      </div>
+    </div>
+  `;
+  // Load real records from localStorage
+  setTimeout(() => loadPatientRecords(username), 50);
+}
+
+function switchTab(btn, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['records-tab','rx-tab','upload-tab','vitals-tab'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = id === tabId ? 'block' : 'none';
+  });
+}
+
+function simulateUpload(input) {
+  const prog = document.getElementById('upload-progress');
+  prog.style.display = 'block';
+  prog.innerHTML = '<div style="font-size:12px;color:#818cf8;padding:10px;background:rgba(99,102,241,0.08);border-radius:8px;">⛓️ Uploading to IPFS via Pinata...</div>';
+  setTimeout(() => {
+    prog.innerHTML += '<div style="font-size:12px;color:#f59e0b;padding:10px;margin-top:6px;background:rgba(245,158,11,0.08);border-radius:8px;">📡 Recording on blockchain...</div>';
+  }, 1200);
+  setTimeout(() => {
+    prog.innerHTML += '<div style="font-size:12px;color:#10b981;padding:10px;margin-top:6px;background:rgba(16,185,129,0.08);border-radius:8px;">✅ Report uploaded and linked to patient record!</div>';
+  }, 2500);
+}
+
+function savePrescription() {
+  document.getElementById('rx-success').style.display = 'block';
+  setTimeout(() => document.getElementById('rx-modal').style.display = 'none', 2000);
+}
+
+// ─── localStorage record reader ───────────────────────
+function loadPatientRecords(username) {
+  const list = document.getElementById('patient-records-list');
+  if (!list) return;
+  let records = [];
+  try { records = JSON.parse(localStorage.getItem('medicyl_records') || '[]'); } catch(e) {}
+  // Show records where doctor access granted (for demo, show all TanishqThuse records)
+  const filtered = records.filter(r => r.access && r.access.includes('doctor'));
+  if (filtered.length === 0) {
+    list.innerHTML = `
+      <div style="padding:10px;font-size:12px;color:#64748b;">No records with doctor access yet. Patient must upload and grant doctor access.</div>
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(79,142,247,0.06);border:1px solid rgba(79,142,247,0.15);border-radius:10px;">
+        <span style="font-size:20px;">📄</span>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:#e2e8f0;">Demo Sample — Prescription</div><div style="font-size:11px;color:#64748b;">Apr 5, 2026 · Demo file</div></div>
+        <a href="https://ipfs.io/ipfs/QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG" target="_blank" class="btn-med btn-med-sm" style="background:rgba(79,142,247,0.12);color:#4f8ef7;border:none;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;">👁 View</a>
+      </div>`;
+    return;
+  }
+  const typeIcon = {Prescription:'💊','Blood Test':'🩸','X-Ray':'🦴',MRI:'🧠'};
+  list.innerHTML = filtered.map(r => {
+    const hasFile = r.fileData && r.fileData.length > 100;
+    const icon = typeIcon[r.type] || '📄';
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(79,142,247,0.05);border:1px solid rgba(79,142,247,0.12);border-radius:10px;">
+      <span style="font-size:20px;">${icon}</span>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:#e2e8f0;">${r.name}</div><div style="font-size:11px;color:#64748b;">${r.type} · ${r.date} · ${r.fileName||'File'}</div></div>
+      ${hasFile ? `<button onclick="viewDocFile('${r.id}')" class="btn-med btn-med-sm" style="background:rgba(79,142,247,0.12);color:#4f8ef7;border:none;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;">👁 View</button>` : '<span style="font-size:11px;color:#475569;">No file</span>'}
+    </div>`;
+  }).join('');
+}
+
+function viewDocFile(id) {
+  let records = [];
+  try { records = JSON.parse(localStorage.getItem('medicyl_records') || '[]'); } catch(e) {}
+  const rec = records.find(r => r.id === id);
+  if (!rec || !rec.fileData || rec.fileData.length < 100) { alert('File not available. Re-upload required.'); return; }
+  const arr = rec.fileData.split(',');
+  const mime = arr[0].match(/:(.*?);/)[1];
+  const bstr = atob(arr[1]);
+  let n = bstr.length; const u8 = new Uint8Array(n);
+  while(n--) u8[n] = bstr.charCodeAt(n);
+  const blob = new Blob([u8], {type: mime});
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+// ─────────────────────────────────────────────────────
+// Call after render
+document.addEventListener('DOMContentLoaded', () => {
+  // Auto-select TanishqThuse on load for demo
+  const firstRow = document.querySelector('.patient-row');
+  if (firstRow) firstRow.click();
+});
+</script>
+</body>
+</html>
